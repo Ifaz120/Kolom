@@ -126,8 +126,8 @@ See `firestore.rules`. Summary:
 
 ## Links
 
-- Live URL: _TODO_
-- GitHub: _TODO_
+- Live URL: https://kolom-pi.vercel.app/
+- GitHub: https://github.com/Ifaz120/Kolom
 
 ## Author
 
