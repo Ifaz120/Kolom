@@ -1,0 +1,21 @@
+# dependencies / build
+node_modules
+dist
+dist-ssr
+.firebase/
+*.log
+
+# env (never commit real keys)
+.env
+.env.local
+.env.*.local
+*.local
+
+# editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+
+# generated
+campus-workspace-source.zip
