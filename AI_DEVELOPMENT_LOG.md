@@ -14,6 +14,7 @@ Claude Code (Anthropic) read the project brief and generated the scaffold, compo
 - **Fresh token after login**: `user.reload()` + `getIdToken(true)` so the `email_verified` claim used by Firestore rules is current.
 - **Notes**: client-side sort by `createdAt` (null-safe) to avoid a composite index; `updateDoc` touches only `title` and `content`.
 - **Rules** follow the brief (verified + ac.bd + ownership, field whitelist, `createdAt == request.time`).
+- **Deployment target is Vercel** (`vercel.json` SPA rewrite); `firebase.json` only holds the Firestore rules config and rules are deployed with the Firebase CLI.
 - Firebase and vendor code are split into separate chunks to avoid the large-chunk build warning.
 
 ## Testing performed

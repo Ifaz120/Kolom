@@ -13,7 +13,7 @@ Only verified institutional (`.ac.bd`, including subdomains such as `ugrad.iiuc.
 - Reusable components driven by props and state: `PageHeading`, `SummaryCard`, `NoteForm`, `NoteItem`, `NoteList`, `EmptyState`, `AuthCard`, `FullPageLoader`
 - shadcn/ui: Button, Card, Input, Label, Textarea, Alert, AlertDialog, Badge, Sheet, Skeleton, Separator, Sonner
 - Responsive (375 / 768 / 1280 px), loading skeletons, empty and error states, toasts
-- SPA rewrite for Firebase Hosting
+- SPA rewrite for Vercel (`vercel.json`)
 
 **MP6: Firebase**
 - Config from `VITE_FIREBASE_*` env vars, validated at startup; `firebase.js` exports `auth`, `db`, `googleProvider`
@@ -47,7 +47,7 @@ src/
   lib/            validators, authErrors, authGuard, notesService, useGoogleSignIn, format, utils
   components/     layout/, routes/, ui/ (shadcn), AuthCard, NoteForm, NoteItem, NoteList, ...
   pages/          Home, Login, Register, Dashboard, Notes, NotFound
-firebase.json, firestore.rules, firestore.indexes.json, .firebaserc, .env.example
+vercel.json, firebase.json (Firestore rules only), firestore.rules, firestore.indexes.json, .firebaserc, .env.example
 ```
 
 ## Installation
@@ -66,7 +66,7 @@ Copy `.env.example` to `.env`. Find the values in **Firebase Console → Project
 ## Firebase configuration
 1. Create a Firebase project and register a **Web app**.
 2. **Authentication → Sign-in method**: enable **Email/Password** and **Google**.
-3. **Authentication → Settings → Authorized domains**: add your deployed domain (`<project-id>.web.app` and `.firebaseapp.com` are included by default).
+3. **Authentication → Settings → Authorized domains**: add your Vercel domain (e.g. `your-app.vercel.app`, and any custom domain). Without it, Google sign-in and verification links fail.
 4. **Firestore Database**: create the database in **production mode**.
 5. Optional: customise the verification email template under Authentication → Templates.
 6. Put your project id in `.firebaserc`.
@@ -84,11 +84,17 @@ See `firestore.rules`.
 The list query `where('userId', '==', uid)` passes the rules because Firestore checks that every document the query could return satisfies the rule, and the query constraint guarantees `userId == request.auth.uid`. Results are sorted on the client, so no composite index is needed.
 
 ## Deployment
-```bash
-npm run build
-firebase login
-firebase deploy --only hosting,firestore:rules
-```
+
+The site is deployed on **Vercel**; Firebase is used only for Auth and Firestore (`firebase.json` contains just the Firestore rules config).
+
+1. **Push the repo** to GitHub and import it in Vercel (Framework preset: Vite; build command `npm run build`; output directory `dist`). `vercel.json` rewrites every path to `/index.html`, so direct loads and refreshes of `/login`, `/dashboard`, `/notes` and unknown paths work.
+2. **Environment variables**: in Vercel → Project → Settings → Environment Variables, add all six values from your local `.env` (`VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`) for Production (and Preview if wanted). `.env` is not uploaded. Redeploy after changing them.
+3. **Authorized domain**: in Firebase Console → Authentication → Settings → Authorized domains, add the Vercel domain.
+4. **Deploy the Firestore rules** with the Firebase CLI (Vercel does not do this):
+   ```bash
+   firebase login
+   firebase deploy --only firestore:rules
+   ```
 
 ## Testing checklist (on the deployed site)
 - [ ] Register with a gmail address → rejected in the UI
