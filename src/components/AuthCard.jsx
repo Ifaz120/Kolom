@@ -1,0 +1,181 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { CheckCircle2, Eye, EyeOff, Loader2, MailWarning } from 'lucide-react'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Separator } from '@/components/ui/separator'
+import GoogleSignInButton from '@/components/GoogleSignInButton'
+import { PASSWORD_MIN, domainHelp, isAcBd } from '@/lib/validators'
+
+export default function AuthCard({
+  mode,
+  onSubmit,
+  onGoogle,
+  busy = false,
+  googleBusy = false,
+  error = '',
+  notice = '',
+  unverified = false,
+  onResend,
+}) {
+  const isRegister = mode === 'register'
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [fieldError, setFieldError] = useState('')
+  const [domainHelp_, setDomainHelp] = useState(false)
+
+  const emailInvalid = email.trim() !== '' && !isAcBd(email)
+  const anyBusy = busy || googleBusy
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    // Validate everything locally BEFORE any Firebase call.
+    if (!isAcBd(email)) {
+      setFieldError(`Invalid email domain. ${domainHelp}`)
+      return
+    }
+    if (password.length < PASSWORD_MIN) {
+      setFieldError(`Password must be at least ${PASSWORD_MIN} characters.`)
+      return
+    }
+    if (isRegister && password !== confirm) {
+      setFieldError('Passwords do not match.')
+      return
+    }
+    setFieldError('')
+    onSubmit({ email: email.trim().toLowerCase(), password })
+  }
+
+  const shownError = fieldError || error
+
+  return (
+    <Card className="mx-auto w-full max-w-md">
+      <CardHeader>
+        <CardTitle className="text-xl">{isRegister ? 'Create your account' : 'Welcome back'}</CardTitle>
+        <CardDescription>
+          {isRegister ? 'Register with your institutional email.' : 'Log in with your verified institutional email.'}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {notice && (
+          <Alert role="status">
+            <CheckCircle2 />
+            <AlertDescription>{notice}</AlertDescription>
+          </Alert>
+        )}
+        {shownError && (
+          <Alert variant="destructive" role="alert">
+            <AlertDescription>{shownError}</AlertDescription>
+          </Alert>
+        )}
+        {unverified && (
+          <Alert role="alert" className="border-amber-300 bg-amber-50 text-amber-900">
+            <MailWarning />
+            <AlertTitle>Email not verified</AlertTitle>
+            <AlertDescription className="text-amber-900/80">
+              <p>Open the verification link we emailed you, then log in again.</p>
+              <Button type="button" size="sm" variant="outline" className="mt-2" onClick={onResend} disabled={anyBusy}>
+                {busy && <Loader2 className="animate-spin" />} Resend verification email
+              </Button>
+            </AlertDescription>
+          </Alert>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          <div className="space-y-2">
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              onBlur={() => setDomainHelp(true)}
+              aria-invalid={emailInvalid && domainHelp_}
+              aria-describedby="email-help"
+              placeholder="you@iiuc.ac.bd"
+              disabled={anyBusy}
+            />
+            <p id="email-help" className={`text-xs ${emailInvalid && domainHelp_ ? 'text-destructive' : 'text-muted-foreground'}`}>
+              {domainHelp}
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="password">Password</Label>
+            <div className="relative">
+              <Input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete={isRegister ? 'new-password' : 'current-password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="pr-10"
+                disabled={anyBusy}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((s) => !s)}
+                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </button>
+            </div>
+            {isRegister && <p className="text-xs text-muted-foreground">At least {PASSWORD_MIN} characters.</p>}
+          </div>
+
+          {isRegister && (
+            <div className="space-y-2">
+              <Label htmlFor="confirm">Confirm password</Label>
+              <Input
+                id="confirm"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+                disabled={anyBusy}
+              />
+            </div>
+          )}
+
+          <Button type="submit" className="w-full" disabled={anyBusy}>
+            {busy && !unverified && <Loader2 className="animate-spin" />}
+            {isRegister ? 'Create account' : 'Log in'}
+          </Button>
+        </form>
+
+        <div className="flex items-center gap-3">
+          <Separator className="flex-1" />
+          <span className="text-xs text-muted-foreground">or</span>
+          <Separator className="flex-1" />
+        </div>
+
+        <GoogleSignInButton onClick={onGoogle} busy={googleBusy} />
+
+        <p className="text-center text-sm text-muted-foreground">
+          {isRegister ? (
+            <>
+              Already have an account?{' '}
+              <Link to="/login" className="font-medium text-primary hover:underline">
+                Log in
+              </Link>
+            </>
+          ) : (
+            <>
+              New here?{' '}
+              <Link to="/register" className="font-medium text-primary hover:underline">
+                Create an account
+              </Link>
+            </>
+          )}
+        </p>
+      </CardContent>
+    </Card>
+  )
+}
