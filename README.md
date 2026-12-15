@@ -1,116 +1,134 @@
-# Campus Workspace
+<h1 align="center">Kolom <span lang="bn">(কলম)</span></h1>
+<p align="center"><em>Write it once. Remember it for the exam.</em><br/>A private flashcard desk for university students, sign-in restricted to verified <code>.ac.bd</code> emails.</p>
 
-A single React single-page application (one codebase, one Firebase project, one live URL) that combines **MP5 (React SPA / UI)** and **MP6 (Firebase Authentication + Cloud Firestore)** for CSE-2340 Software Development I at IIUC. It extends the earlier *Secure Login Portal + Notes* project: the same `auth`, `db`, `isAcBd`, `domainHelp`, `busy`/`error`/`notice` states, `editingId` and `loadNotes` ideas now live in a structured, routed app.
+## About
 
-Only verified institutional (`.ac.bd`, including subdomains such as `ugrad.iiuc.ac.bd`) accounts can sign in and keep private notes.
+Kolom is **one website** that combines **CSE-2340 Mini Project 5 (React SPA / UI)** and **Mini Project 6 (Firebase Auth + Firestore)**: one codebase, one repo, one Firebase project, one live URL. It evolves the earlier Secure Login Portal + Notes ("Campus Workspace") project and keeps its names (`auth`, `db`, `isAcBd`, `domainHelp`, `busy`/`error`/`notice`, `PrivateRoute`, `loadNotes`, `editingId`, the `notes` collection).
+
+**Why "Kolom"?** *Kolom* (কলম) means "pen" in Bangla. Before apps, we wrote revision notes with a kolom. The visual identity ("Paper & Ink") is a scholar's desk: warm paper, ruled index cards with a red margin line, deep ink blue, and a fountain-pen nib.
+
+### Notes are flashcards
+
+The required `notes` collection is used as flashcards. The UI says "cards", "decks", "question", "answer"; the code and database keep the `notes` names.
+
+| Firestore field | Meaning | Type |
+|---|---|---|
+| `title` | the **question** (front) | string, 1–200 |
+| `content` | the **answer** (back) | string, 1–2000 |
+| `deck` | subject / deck name (default `General`) | string, 1–40 |
+| `userId` | owner's Firebase Auth UID | string |
+| `createdAt` | `serverTimestamp()` | Timestamp |
+
+Exactly one collection (`notes`). Study sessions live in React state only; nothing about progress is stored. Notes created before decks existed have no `deck`: the UI shows them under "General", and saving them writes a `deck`, so they pass the new rules.
+
+## Screenshots
+
+_Add screenshots here: landing, login, dashboard, My Cards (manage), study mode, dark theme, mobile._
 
 ## Features
 
-**MP5: SPA / UI**
-- Vite + React with React Router: `/`, `/login`, `/register`, `/dashboard`, `/notes`, `*`
-- Shared `AppLayout` (Navbar + `<Outlet/>` + Footer) for every page
-- `NavLink` active state (colour + underline + `aria-current="page"`), mobile hamburger using a shadcn `Sheet`
-- Reusable components driven by props and state: `PageHeading`, `SummaryCard`, `NoteForm`, `NoteItem`, `NoteList`, `EmptyState`, `AuthCard`, `FullPageLoader`
-- shadcn/ui: Button, Card, Input, Label, Textarea, Alert, AlertDialog, Badge, Sheet, Skeleton, Separator, Sonner
-- Responsive (375 / 768 / 1280 px), loading skeletons, empty and error states, toasts
-- SPA rewrite for Vercel (`vercel.json`)
+**MP5 (SPA / UI)**
+- Vite + React, `react-router-dom` nested routes inside a shared `AppLayout` (Navbar + Outlet + Footer)
+- Landing page with a flipping hero card, dashboard with live stats and decks, "My Cards" with Manage and Study tabs (state synced to `?tab=&deck=`)
+- Study mode: 3D flip card, "Got it" / "Review again" (re-queued at the end of the round), progress, score ring, retry missed cards, keyboard shortcuts (Space/Enter, ←, →, Esc)
+- Animated ink underline on the active nav link, page transitions, staggered lists, `prefers-reduced-motion` respected
+- Light/dark theme (saved in localStorage, defaults to system), mobile drawer navigation, responsive at 375 / 768 / 1280
+- shadcn/ui: Button, Card, Input, Textarea, Label, Alert, AlertDialog, Tabs, Select, Badge, Progress, Switch, Sheet, DropdownMenu, Tooltip, Skeleton, Separator, Sonner
 
-**MP6: Firebase**
-- Config from `VITE_FIREBASE_*` env vars, validated at startup; `firebase.js` exports `auth`, `db`, `googleProvider`
-- `.ac.bd` validation (including subdomains) in the UI before any Firebase call
-- Register → verification email → sign-out; unverified users cannot log in (resend button provided)
-- Google sign-in with the same checks (`.ac.bd` + `emailVerified`)
-- `AuthContext` with `onAuthStateChanged`; no redirect while auth is loading (refresh keeps you signed in)
-- `PrivateRoute` / `PublicOnlyRoute`; sign out blocks private pages
-- Firestore: exactly one collection `notes` with `title`, `content`, `userId`, `createdAt`; create / list / edit / delete restricted to the owner
-- Production `firestore.rules`; no passwords or tokens are stored by the app
+**MP6 (Firebase)**
+- Email/password and Google sign-in, `.ac.bd` (subdomains allowed) validated in the UI before any Firebase call
+- Verification email on register, immediate sign-out, unverified users blocked at login (with "Resend verification email") and in `onAuthStateChanged`
+- Google sign-in applies the same domain + verified checks
+- `PrivateRoute` waits for auth to resolve (refresh keeps you signed in); `PublicOnlyRoute` redirects signed-in users
+- Firestore CRUD on `notes`, owner-only, enforced by production security rules
 
 ## Tech stack
-Vite · React 19 · React Router · Tailwind CSS v4 · shadcn/ui (JSX) · Firebase Web SDK (modular) · Sonner · lucide-react
+
+Vite, React 19, react-router-dom, Tailwind CSS v4, shadcn/ui (Radix), Firebase Web SDK (modular), `motion`, `lucide-react`, `sonner`, self-hosted fonts (`@fontsource`: Fraunces, Inter, Hind Siliguri), Vitest.
 
 ## Routes
 
 | Path | Access | Page |
 |---|---|---|
 | `/` | Public | Landing |
-| `/login` | Public only | Login |
-| `/register` | Public only | Register |
-| `/dashboard` | Protected | Overview |
-| `/notes` | Protected | Notes CRUD |
+| `/login` | Public (signed-in → `/dashboard`) | Login |
+| `/register` | Public (signed-in → `/dashboard`) | Register |
+| `/dashboard` | Protected | Study desk overview |
+| `/notes` | Protected | My Cards: manage + study |
 | `*` | Public | 404 |
 
 ## Folder structure
+
 ```
 src/
-  firebase.js, main.jsx, App.jsx
-  context/AuthContext.jsx
-  lib/            validators, authErrors, authGuard, notesService, useGoogleSignIn, format, utils
-  components/     layout/, routes/, ui/ (shadcn), AuthCard, NoteForm, NoteItem, NoteList, ...
-  pages/          Home, Login, Register, Dashboard, Notes, NotFound
-vercel.json, firebase.json (Firestore rules only), firestore.rules, firestore.indexes.json, .firebaserc, .env.example
+  firebase.js                 # auth, db, googleProvider + config validation
+  main.jsx / App.jsx          # providers / routes
+  context/                    # AuthContext, ThemeContext
+  lib/                        # validators, authErrors, authGuard, cardsService, useCards, utils
+  components/
+    layout/   routes/   common/   auth/   cards/   study/   ui/ (shadcn)
+  pages/                      # Home, Login, Register, Dashboard, Notes, NotFound
+firestore.rules  firebase.json  firestore.indexes.json  vercel.json
 ```
 
 ## Installation
+
 ```bash
 npm install
 cp .env.example .env     # then fill in the values
 npm run dev
+npm test                 # validator tests (isAcBd, card limits)
+npm run build
+npm run zip              # creates kolom-source.zip (no node_modules, dist, .env, .git)
 ```
 
 ## Environment variables
-Copy `.env.example` to `.env`. Find the values in **Firebase Console → Project settings → General → Your apps → Web app → SDK setup and configuration**.
 
-`VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`.
-`.env` is gitignored. Never commit it.
+Copy `.env.example` to `.env` (never commit `.env`). Values are in Firebase Console → Project settings → Your apps → Web app config.
 
-## Firebase configuration
-1. Create a Firebase project and register a **Web app**.
-2. **Authentication → Sign-in method**: enable **Email/Password** and **Google**.
-3. **Authentication → Settings → Authorized domains**: add your Vercel domain (e.g. `your-app.vercel.app`, and any custom domain). Without it, Google sign-in and verification links fail.
-4. **Firestore Database**: create the database in **production mode**.
-5. Optional: customise the verification email template under Authentication → Templates.
-6. Put your project id in `.firebaserc`.
+`VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`
 
-## Firestore rules
-See `firestore.rules`.
+## Firebase setup
 
-- `isInstitutional()` requires a signed-in user whose token has `email_verified == true` and an email on `ac.bd` or a subdomain.
-- `validNote()` allows only the fields `title`, `content`, `userId`, `createdAt`, with non-empty strings of ≤100 / ≤5000 characters.
-- **read/delete**: owner only (`resource.data.userId == request.auth.uid`).
-- **create**: `userId` must equal the caller's uid and `createdAt` must equal `request.time` (server timestamp).
-- **update**: owner only; `userId` and `createdAt` cannot change.
+1. Authentication → Sign-in method: enable **Email/Password** and **Google**.
+2. Authentication → Settings → Authorized domains: add your Vercel domain.
+3. Firestore Database: create in **production mode**.
+4. Optional: Authentication → Templates → set the sender/app name to "Kolom".
+5. Deploy the rules: `firebase deploy --only firestore:rules` (or paste `firestore.rules` into the console).
+
+### Firestore rules
+
+See `firestore.rules`. Summary:
+- `isInstitutional()`: signed in, `email_verified == true`, email matches `*.ac.bd`.
+- Read/delete: institutional **and** `resource.data.userId == request.auth.uid`.
+- Create: `userId == auth.uid`, `createdAt == request.time`, valid card (exact field set, string sizes 200 / 2000 / 40).
+- Update: owner only, `userId` and `createdAt` unchanged, still a valid card (so `deck` is required).
 - Everything else is denied.
 
-The list query `where('userId', '==', uid)` passes the rules because Firestore checks that every document the query could return satisfies the rule, and the query constraint guarantees `userId == request.auth.uid`. Results are sorted on the client, so no composite index is needed.
+**Why the list query passes the rules:** Firestore rules are not filters. The app queries `where('userId', '==', uid)`, so every possible result satisfies `resource.data.userId == request.auth.uid`. A query without that filter would be rejected.
 
 ## Deployment
 
-The site is deployed on **Vercel**; Firebase is used only for Auth and Firestore (`firebase.json` contains just the Firestore rules config).
+**Vercel (current target):** push to GitHub → import in Vercel → add all `VITE_FIREBASE_*` env vars → deploy (`vercel.json` provides the SPA rewrite) → `firebase deploy --only firestore:rules` → add the Vercel domain to Firebase Auth → Authorized domains.
 
-1. **Push the repo** to GitHub and import it in Vercel (Framework preset: Vite; build command `npm run build`; output directory `dist`). `vercel.json` rewrites every path to `/index.html`, so direct loads and refreshes of `/login`, `/dashboard`, `/notes` and unknown paths work.
-2. **Environment variables**: in Vercel → Project → Settings → Environment Variables, add all six values from your local `.env` (`VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`) for Production (and Preview if wanted). `.env` is not uploaded. Redeploy after changing them.
-3. **Authorized domain**: in Firebase Console → Authentication → Settings → Authorized domains, add the Vercel domain.
-4. **Deploy the Firestore rules** with the Firebase CLI (Vercel does not do this):
-   ```bash
-   firebase login
-   firebase deploy --only firestore:rules
-   ```
+## Testing checklist (live site)
 
-## Testing checklist (on the deployed site)
-- [ ] Register with a gmail address → rejected in the UI
-- [ ] Register with an `@iiuc.ac.bd` address → verification email arrives
-- [ ] Log in before verifying → blocked; "Resend verification email" works
-- [ ] Verify → log in → lands on `/dashboard`
-- [ ] Refresh on `/dashboard` → still signed in
-- [ ] Create, edit, cancel edit and delete notes
-- [ ] Firestore Console shows only `notes` with 4 fields
-- [ ] Sign out → visiting `/notes` redirects to `/login`; Back button does not reveal private pages
-- [ ] `/some-random-url` shows the 404 page; direct loads of `/login`, `/dashboard`, `/notes` work
-- [ ] Check mobile view (375 px)
-
-## Packaging
-`npm run zip` creates `campus-workspace-source.zip` from tracked/unignored files (no `node_modules`, `dist`, `.env`, `.firebase`, `.git`).
+1. Register with a gmail address → rejected in the UI.
+2. Register with an `@iiuc.ac.bd` address → verification email arrives.
+3. Sign in before verifying → blocked, "Resend verification email" works.
+4. Verify → sign in → refresh on `/dashboard` (still signed in).
+5. Add cards in two decks → edit, cancel edit, delete.
+6. Study a deck: flip, Got it, Review again, retry missed.
+7. Firestore console: only `notes`, fields `title, content, deck, userId, createdAt`.
+8. Sign out → open `/notes` directly → redirected to `/login`; Back button does not reopen private pages.
+9. `/random` → 404.
+10. Check mobile view (375px) and dark mode.
 
 ## Links
-- Live URL: _add after deploying_
-- GitHub: _add repository URL_
+
+- Live URL: _TODO_
+- GitHub: _TODO_
+
+## Author
+
+Iftekhar Ahmed Ifaz (C253091) · CSE-2340 Software Development I · IIUC

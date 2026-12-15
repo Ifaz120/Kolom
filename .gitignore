@@ -20,3 +20,8 @@ dist-ssr
 # generated
 campus-workspace-source.zip
 
+
+# local-only
+direction.md
+kolom-source.zip
+.vercel

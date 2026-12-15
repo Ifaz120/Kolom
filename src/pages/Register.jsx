@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { createUserWithEmailAndPassword, sendEmailVerification, signOut } from 'firebase/auth'
 import { auth } from '@/firebase'
-import AuthCard from '@/components/AuthCard'
+import AuthCard from '@/components/auth/AuthCard'
+import AuthSidePanel from '@/components/auth/AuthSidePanel'
 import { authErrorMessage } from '@/lib/authErrors'
 import { holdAuthGuard } from '@/lib/authGuard'
 import { useGoogleSignIn } from '@/lib/useGoogleSignIn'
@@ -25,7 +26,7 @@ export default function Register() {
       await signOut(auth)
       navigate('/login', {
         replace: true,
-        state: { notice: `Verification email sent to ${email}. Verify it, then log in.` },
+        state: { notice: `We've sent a verification link to ${email}. Verify it, then sign in.` },
       })
     } catch (err) {
       setError(authErrorMessage(err))
@@ -37,5 +38,17 @@ export default function Register() {
     }
   }
 
-  return <AuthCard mode="register" onSubmit={handleRegister} onGoogle={signInWithGoogle} busy={busy} googleBusy={googleBusy} error={error || googleError} />
+  return (
+    <div className="grid items-center gap-8 lg:grid-cols-2">
+      <AuthSidePanel />
+      <AuthCard
+        mode="register"
+        onSubmit={handleRegister}
+        onGoogle={signInWithGoogle}
+        busy={busy}
+        googleBusy={googleBusy}
+        error={error || googleError}
+      />
+    </div>
+  )
 }

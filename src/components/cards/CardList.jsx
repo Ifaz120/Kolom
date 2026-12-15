@@ -1,0 +1,19 @@
+import { motion } from 'motion/react'
+import CardItem from '@/components/cards/CardItem'
+
+export default function CardList({ cards, editingId, busy, onEdit, onDelete }) {
+  return (
+    <ul className="grid gap-5 md:grid-cols-2">
+      {cards.map((card, i) => (
+        <motion.li
+          key={card.id}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: Math.min(i, 8) * 0.04 }}
+        >
+          <CardItem card={card} isEditing={editingId === card.id} disabled={busy} onEdit={onEdit} onDelete={onDelete} />
+        </motion.li>
+      ))}
+    </ul>
+  )
+}

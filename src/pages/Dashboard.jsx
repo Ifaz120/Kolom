@@ -1,120 +1,177 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarClock, FileText, KeyRound, ShieldCheck } from 'lucide-react'
-import { useAuth } from '@/context/AuthContext'
-import { getUserNotes } from '@/lib/notesService'
-import { formatNoteDate } from '@/lib/format'
-import PageHeading from '@/components/PageHeading'
-import SummaryCard from '@/components/SummaryCard'
-import NoteList from '@/components/NoteList'
+import { motion } from 'motion/react'
+import { toast } from 'sonner'
+import { BadgeCheck, CalendarPlus, Check, Copy, Layers, Library, Play, PencilLine } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
+import DeckTile from '@/components/cards/DeckTile'
+import EmptyState from '@/components/common/EmptyState'
+import SummaryCard from '@/components/common/SummaryCard'
+import { useAuth } from '@/context/AuthContext'
+import { useCards } from '@/lib/useCards'
+import { createdMillis, greeting, groupByDeck, localPart } from '@/lib/utils'
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
 function providerLabel(user) {
-  const id = user.providerData?.[0]?.providerId
-  if (id === 'google.com') return 'Google'
-  if (id === 'password') return 'Email / Password'
-  return id ?? 'Unknown'
+  return user.providerData?.some((p) => p.providerId === 'google.com') ? 'Google' : 'Email'
+}
+
+function AccountCard({ user }) {
+  const [copied, setCopied] = useState(false)
+  const uid = user.uid
+  const shortUid = uid.length > 14 ? `${uid.slice(0, 6)}…${uid.slice(-4)}` : uid
+
+  async function copyUid() {
+    try {
+      await navigator.clipboard.writeText(uid)
+      setCopied(true)
+      toast.success('User ID copied')
+      setTimeout(() => setCopied(false), 1800)
+    } catch {
+      toast.error('Could not copy. Select the ID and copy it manually.')
+    }
+  }
+
+  const rows = [
+    ['Email', <span key="e" className="break-all">{user.email}</span>],
+    [
+      'User ID',
+      <span key="u" className="inline-flex items-center gap-1">
+        <code className="rounded bg-muted px-1.5 py-0.5 text-sm">{shortUid}</code>
+        <Button variant="ghost" size="icon-sm" onClick={copyUid} aria-label="Copy user ID">
+          {copied ? <Check className="text-success" /> : <Copy />}
+        </Button>
+      </span>,
+    ],
+    ['Provider', providerLabel(user)],
+    [
+      'Status',
+      <Badge key="s" variant="secondary" className="gap-1 text-success">
+        <BadgeCheck /> Verified
+      </Badge>,
+    ],
+  ]
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="font-display text-xl">Your account</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <dl className="divide-y">
+          {rows.map(([k, v]) => (
+            <div key={k} className="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+              <dt className="text-sm text-muted-foreground">{k}</dt>
+              <dd className="min-w-0 text-right text-sm">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </CardContent>
+    </Card>
+  )
 }
 
 export default function Dashboard() {
   const { user } = useAuth()
-  const [notes, setNotes] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const { cards, loading, error } = useCards(user.uid)
 
-  const loadNotes = useCallback(async () => {
-    setLoading(true)
-    setError('')
-    try {
-      setNotes(await getUserNotes(user.uid))
-    } catch {
-      setError('Could not load your notes. Please try again.')
-    } finally {
-      setLoading(false)
-    }
-  }, [user.uid])
-
-  useEffect(() => {
-    loadNotes()
-  }, [loadNotes])
-
-  const name = user.displayName || user.email.split('@')[0]
-  const latest = notes[0]
+  const decks = groupByDeck(cards)
+  const weekAgo = Date.now() - WEEK_MS
+  const addedThisWeek = cards.filter((c) => createdMillis(c) >= weekAgo).length
+  const recent = cards.slice(0, 3)
 
   return (
-    <div className="space-y-8">
-      <PageHeading
-        title={`Welcome, ${name}`}
-        description={user.email}
-        action={
-          <Button asChild>
-            <Link to="/notes">Manage notes</Link>
-          </Button>
-        }
-      />
+    <div className="space-y-10">
+      <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-semibold sm:text-5xl">
+            {greeting()}, <span className="break-all">{localPart(user.email)}</span> 👋
+          </h1>
+          <p className="mt-2 text-muted-foreground">
+            {loading ? 'Opening your desk…' : cards.length ? 'Here is where your desk stands today.' : 'Your desk is ready for its first card.'}
+          </p>
+        </div>
+        <Button asChild size="lg" className="h-14 px-8 text-base">
+          <Link to="/notes?tab=study">
+            <Play /> Start studying
+          </Link>
+        </Button>
+      </header>
 
       {error && (
         <Alert variant="destructive" role="alert">
-          <AlertDescription>
-            {error}{' '}
-            <button className="font-medium underline" onClick={loadNotes}>Retry</button>
-          </AlertDescription>
+          <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
-      <section aria-label="Summary" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label="Summary" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {loading ? (
-          [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-28 rounded-xl" />)
+          Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[6.5rem] rounded-xl" />)
         ) : (
           <>
-            <SummaryCard label="Total notes" value={notes.length} icon={FileText} hint="Stored in Firestore" />
+            <SummaryCard label="Total cards" value={cards.length} icon={Library} />
+            <SummaryCard label="Decks" value={decks.length} icon={Layers} />
+            <SummaryCard label="Added this week" value={addedThisWeek} icon={CalendarPlus} />
             <SummaryCard
-              label="Latest note"
-              value={latest ? formatNoteDate(latest.createdAt, { withTime: false }) : '—'}
-              icon={CalendarClock}
-              hint={latest ? latest.title : 'No notes yet'}
+              label="Account"
+              value={<Badge variant="secondary" className="gap-1 text-base text-success"><BadgeCheck className="!size-4" /> Verified</Badge>}
+              icon={BadgeCheck}
+              hint=".ac.bd email"
             />
-            <SummaryCard label="Account status" value="Verified" icon={ShieldCheck} hint="Email verified" />
-            <SummaryCard label="Sign-in provider" value={providerLabel(user)} icon={KeyRound} />
           </>
         )}
       </section>
 
-      <section aria-label="Recent notes" className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Recent notes</h2>
-          <Button asChild variant="ghost" size="sm">
-            <Link to="/notes">View all</Link>
-          </Button>
+      {loading ? (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-40 rounded-xl" />)}
         </div>
-        <NoteList notes={notes.slice(0, 3)} loading={loading} emptyDescription="Head to My Notes to write your first one." />
-      </section>
+      ) : cards.length === 0 && !error ? (
+        <EmptyState
+          title="Your desk is empty."
+          description="Write your first card. A question on the front, the answer on the back."
+          action={
+            <Button asChild size="lg" className="text-sm">
+              <Link to="/notes?tab=manage">
+                <PencilLine /> Write your first card
+              </Link>
+            </Button>
+          }
+        />
+      ) : (
+        <>
+          <section aria-labelledby="decks-title">
+            <h2 id="decks-title" className="mb-4 text-2xl font-semibold">Your decks</h2>
+            <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+              {decks.map((d, i) => (
+                <motion.div key={d.name} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 8) * 0.05 }}>
+                  <DeckTile name={d.name} count={d.cards.length} />
+                </motion.div>
+              ))}
+            </div>
+          </section>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Account details</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <dl className="grid gap-3 text-sm sm:grid-cols-[10rem_1fr]">
-            <dt className="text-muted-foreground">Email</dt>
-            <dd className="break-all">{user.email}</dd>
-            <Separator className="sm:col-span-2" />
-            <dt className="text-muted-foreground">UID</dt>
-            <dd className="break-all font-mono text-xs">{user.uid}</dd>
-            <Separator className="sm:col-span-2" />
-            <dt className="text-muted-foreground">Provider</dt>
-            <dd>{providerLabel(user)}</dd>
-            <Separator className="sm:col-span-2" />
-            <dt className="text-muted-foreground">.ac.bd access</dt>
-            <dd><Badge>Verified</Badge></dd>
-          </dl>
-        </CardContent>
-      </Card>
+          <section aria-labelledby="recent-title">
+            <h2 id="recent-title" className="mb-4 text-2xl font-semibold">Recently added</h2>
+            <ul className="grid gap-4 md:grid-cols-3">
+              {recent.map((c) => (
+                <li key={c.id} className="index-card index-card--pad flex min-h-24 items-center p-4 pr-4 [--margin-x:1.5rem]">
+                  <p className="line-clamp-3 font-display text-lg leading-snug">{c.title}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
+      )}
+
+      <section aria-label="Account">
+        <AccountCard user={user} />
+      </section>
     </div>
   )
 }

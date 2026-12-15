@@ -3,9 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Campus Workspace</title>
-    <meta name="description" content="Private notes for verified institutional (.ac.bd) users." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#F7F3EA" />
+    <meta name="description" content="Kolom (কলম) is a private flashcard desk for university students. Sign in with your institutional .ac.bd email." />
+    <title>Kolom (কলম) · Flashcards for university students</title>
+    <script>
+      // Apply the saved/system theme before first paint to avoid a light flash.
+      try {
+        var t = localStorage.getItem('kolom-theme')
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        if (t === 'dark') document.documentElement.classList.add('dark')
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

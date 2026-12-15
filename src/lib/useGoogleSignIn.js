@@ -6,7 +6,7 @@ import { authErrorMessage } from '@/lib/authErrors'
 import { holdAuthGuard } from '@/lib/authGuard'
 import { isAcBd } from '@/lib/validators'
 
-const GOOGLE_DENIED = 'Only verified institutional (.ac.bd) Google accounts are allowed.'
+const GOOGLE_DENIED = 'Only verified institutional (.ac.bd) Google accounts can use Kolom.'
 
 export function useGoogleSignIn() {
   const { refresh } = useAuth()

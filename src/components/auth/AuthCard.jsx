@@ -7,11 +7,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
-import GoogleSignInButton from '@/components/GoogleSignInButton'
+import GoogleSignInButton from '@/components/auth/GoogleSignInButton'
 import { PASSWORD_MIN, domainHelp, isAcBd } from '@/lib/validators'
 
 export default function AuthCard({
-  mode,
+  mode, // "login" | "register"
   onSubmit,
   onGoogle,
   busy = false,
@@ -27,15 +27,17 @@ export default function AuthCard({
   const [confirm, setConfirm] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [fieldError, setFieldError] = useState('')
-  const [domainHelp_, setDomainHelp] = useState(false)
+  const [emailTouched, setEmailTouched] = useState(false)
 
   const emailInvalid = email.trim() !== '' && !isAcBd(email)
+  const showEmailError = emailInvalid && emailTouched
   const anyBusy = busy || googleBusy
 
   function handleSubmit(e) {
     e.preventDefault()
     // Validate everything locally BEFORE any Firebase call.
     if (!isAcBd(email)) {
+      setEmailTouched(true)
       setFieldError(`Invalid email domain. ${domainHelp}`)
       return
     }
@@ -54,37 +56,41 @@ export default function AuthCard({
   const shownError = fieldError || error
 
   return (
-    <Card className="mx-auto w-full max-w-md">
+    <Card className="mx-auto w-full max-w-md gap-5">
       <CardHeader>
-        <CardTitle className="text-xl">{isRegister ? 'Create your account' : 'Welcome back'}</CardTitle>
-        <CardDescription>
-          {isRegister ? 'Register with your institutional email.' : 'Log in with your verified institutional email.'}
+        <CardTitle className="font-display text-3xl font-semibold leading-tight">
+          {isRegister ? 'Start your desk' : 'Welcome back'}
+        </CardTitle>
+        <CardDescription className="text-base">
+          {isRegister ? 'Register with your institutional email.' : 'Sign in with your verified .ac.bd email.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {notice && (
-          <Alert role="status">
-            <CheckCircle2 />
-            <AlertDescription>{notice}</AlertDescription>
-          </Alert>
-        )}
-        {shownError && (
-          <Alert variant="destructive" role="alert">
-            <AlertDescription>{shownError}</AlertDescription>
-          </Alert>
-        )}
-        {unverified && (
-          <Alert role="alert" className="border-amber-300 bg-amber-50 text-amber-900">
-            <MailWarning />
-            <AlertTitle>Email not verified</AlertTitle>
-            <AlertDescription className="text-amber-900/80">
-              <p>Open the verification link we emailed you, then log in again.</p>
-              <Button type="button" size="sm" variant="outline" className="mt-2" onClick={onResend} disabled={anyBusy}>
-                {busy && <Loader2 className="animate-spin" />} Resend verification email
-              </Button>
-            </AlertDescription>
-          </Alert>
-        )}
+        <div aria-live="polite" className="space-y-3 empty:hidden">
+          {notice && (
+            <Alert role="status">
+              <CheckCircle2 className="text-success" />
+              <AlertDescription className="text-foreground">{notice}</AlertDescription>
+            </Alert>
+          )}
+          {shownError && (
+            <Alert variant="destructive" role="alert">
+              <AlertDescription>{shownError}</AlertDescription>
+            </Alert>
+          )}
+          {unverified && (
+            <Alert role="alert" className="border-warning-foreground/30 bg-warning text-warning-foreground">
+              <MailWarning />
+              <AlertTitle>Email not verified</AlertTitle>
+              <AlertDescription className="text-warning-foreground/90">
+                <p>Open the verification link we emailed you, then sign in again.</p>
+                <Button type="button" size="sm" variant="outline" className="mt-2" onClick={onResend} disabled={anyBusy}>
+                  {busy && <Loader2 className="animate-spin" />} Resend verification email
+                </Button>
+              </AlertDescription>
+            </Alert>
+          )}
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div className="space-y-2">
@@ -95,13 +101,13 @@ export default function AuthCard({
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              onBlur={() => setDomainHelp(true)}
-              aria-invalid={emailInvalid && domainHelp_}
+              onBlur={() => setEmailTouched(true)}
+              aria-invalid={showEmailError}
               aria-describedby="email-help"
               placeholder="you@iiuc.ac.bd"
               disabled={anyBusy}
             />
-            <p id="email-help" className={`text-xs ${emailInvalid && domainHelp_ ? 'text-destructive' : 'text-muted-foreground'}`}>
+            <p id="email-help" className={`text-sm ${showEmailError ? 'font-medium text-destructive' : 'text-muted-foreground'}`}>
               {domainHelp}
             </p>
           </div>
@@ -115,19 +121,19 @@ export default function AuthCard({
                 autoComplete={isRegister ? 'new-password' : 'current-password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="pr-10"
+                className="pr-11"
                 disabled={anyBusy}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((s) => !s)}
-                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground"
+                className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-muted-foreground hover:text-foreground"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
             </div>
-            {isRegister && <p className="text-xs text-muted-foreground">At least {PASSWORD_MIN} characters.</p>}
+            {isRegister && <p className="text-sm text-muted-foreground">At least {PASSWORD_MIN} characters.</p>}
           </div>
 
           {isRegister && (
@@ -144,32 +150,32 @@ export default function AuthCard({
             </div>
           )}
 
-          <Button type="submit" className="w-full" disabled={anyBusy}>
+          <Button type="submit" size="lg" className="w-full text-sm" disabled={anyBusy}>
             {busy && !unverified && <Loader2 className="animate-spin" />}
-            {isRegister ? 'Create account' : 'Log in'}
+            {isRegister ? 'Create account' : 'Sign in'}
           </Button>
         </form>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3" aria-hidden="true">
           <Separator className="flex-1" />
-          <span className="text-xs text-muted-foreground">or</span>
+          <span className="text-sm text-muted-foreground">or</span>
           <Separator className="flex-1" />
         </div>
 
-        <GoogleSignInButton onClick={onGoogle} busy={googleBusy} />
+        <GoogleSignInButton onClick={onGoogle} busy={googleBusy} disabled={busy} />
 
         <p className="text-center text-sm text-muted-foreground">
           {isRegister ? (
             <>
               Already have an account?{' '}
-              <Link to="/login" className="font-medium text-primary hover:underline">
-                Log in
+              <Link to="/login" className="font-medium text-primary underline-offset-4 hover:underline">
+                Sign in
               </Link>
             </>
           ) : (
             <>
-              New here?{' '}
-              <Link to="/register" className="font-medium text-primary hover:underline">
+              New to Kolom?{' '}
+              <Link to="/register" className="font-medium text-primary underline-offset-4 hover:underline">
                 Create an account
               </Link>
             </>

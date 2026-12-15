@@ -4,7 +4,8 @@ import { sendEmailVerification, signInWithEmailAndPassword, signOut } from 'fire
 import { toast } from 'sonner'
 import { auth } from '@/firebase'
 import { useAuth } from '@/context/AuthContext'
-import AuthCard from '@/components/AuthCard'
+import AuthCard from '@/components/auth/AuthCard'
+import AuthSidePanel from '@/components/auth/AuthSidePanel'
 import { authErrorMessage } from '@/lib/authErrors'
 import { holdAuthGuard } from '@/lib/authGuard'
 import { useGoogleSignIn } from '@/lib/useGoogleSignIn'
@@ -84,7 +85,7 @@ export default function Login() {
       await sendEmailVerification(user, { url: `${window.location.origin}/login` })
       await signOut(auth)
       endUnverifiedSession()
-      setNotice(`Verification email re-sent to ${user.email}. Verify it, then log in.`)
+      setNotice(`We've sent a new verification link to ${user.email}. Verify it, then sign in.`)
       toast.success('Verification email sent.')
     } catch (err) {
       setError(authErrorMessage(err))
@@ -94,16 +95,19 @@ export default function Login() {
   }
 
   return (
-    <AuthCard
-      mode="login"
-      onSubmit={handleLogin}
-      onGoogle={signInWithGoogle}
-      busy={busy}
-      googleBusy={googleBusy}
-      error={error || googleError}
-      notice={notice}
-      unverified={unverified}
-      onResend={handleResend}
-    />
+    <div className="grid items-center gap-8 lg:grid-cols-2">
+      <AuthSidePanel />
+      <AuthCard
+        mode="login"
+        onSubmit={handleLogin}
+        onGoogle={signInWithGoogle}
+        busy={busy}
+        googleBusy={googleBusy}
+        error={error || googleError}
+        notice={notice}
+        unverified={unverified}
+        onResend={handleResend}
+      />
+    </div>
   )
 }
