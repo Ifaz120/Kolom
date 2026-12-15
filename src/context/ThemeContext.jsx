@@ -3,18 +3,14 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 const STORAGE_KEY = 'kolom-theme' // the only thing Kolom keeps in localStorage
 const ThemeContext = createContext(null)
 
-function systemTheme() {
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-}
-
 function initialTheme() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
     if (saved === 'light' || saved === 'dark') return saved
   } catch {
-    // storage unavailable: fall back to the system preference
+    // storage unavailable: fall back to the default
   }
-  return systemTheme()
+  return 'light' // light is the default; dark only if the user chose it
 }
 
 export function ThemeProvider({ children }) {

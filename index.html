@@ -8,10 +8,10 @@
     <meta name="description" content="Kolom (কলম) is a private flashcard desk for university students. Sign in with your institutional .ac.bd email." />
     <title>Kolom (কলম) · Flashcards for university students</title>
     <script>
-      // Apply the saved/system theme before first paint to avoid a light flash.
+      // Apply the saved theme (default: light) before first paint to avoid a light flash.
       try {
         var t = localStorage.getItem('kolom-theme')
-        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        if (t !== 'light' && t !== 'dark') t = 'light'
         if (t === 'dark') document.documentElement.classList.add('dark')
       } catch (e) {}
     </script>

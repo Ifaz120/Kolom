@@ -32,7 +32,7 @@ _Add screenshots here: landing, login, dashboard, My Cards (manage), study mode,
 - Landing page with a flipping hero card, dashboard with live stats and decks, "My Cards" with Manage and Study tabs (state synced to `?tab=&deck=`)
 - Study mode: 3D flip card, "Got it" / "Review again" (re-queued at the end of the round), progress, score ring, retry missed cards, keyboard shortcuts (Space/Enter, ←, →, Esc)
 - Animated ink underline on the active nav link, page transitions, staggered lists, `prefers-reduced-motion` respected
-- Light/dark theme (saved in localStorage, defaults to system), mobile drawer navigation, responsive at 375 / 768 / 1280
+- Light/dark theme (light by default; your choice is saved in localStorage), mobile drawer navigation, responsive at 375 / 768 / 1280
 - shadcn/ui: Button, Card, Input, Textarea, Label, Alert, AlertDialog, Tabs, Select, Badge, Progress, Switch, Sheet, DropdownMenu, Tooltip, Skeleton, Separator, Sonner
 
 **MP6 (Firebase)**
