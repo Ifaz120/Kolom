@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isInstitutional() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower().matches('^[^@]+@([a-z0-9-]+[.])*ac[.]bd$');
+    }
+    function validNote(data) {
+      return data.keys().hasOnly(['title','content','userId','createdAt'])
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 100
+        && data.content is string && data.content.size() > 0 && data.content.size() <= 5000;
+    }
+    match /notes/{noteId} {
+      allow read, delete: if isInstitutional() && resource.data.userId == request.auth.uid;
+      allow create: if isInstitutional()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && validNote(request.resource.data);
+      allow update: if isInstitutional()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validNote(request.resource.data);
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
