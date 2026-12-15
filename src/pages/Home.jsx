@@ -20,7 +20,7 @@ const FEATURES = [
 ]
 
 export default function Home() {
-  const { user } = useAuth()
+  const { user, loading } = useAuth()
   return (
     <div className="space-y-20 sm:space-y-28">
       {/* Hero */}
@@ -38,7 +38,9 @@ export default function Home() {
             Kolom is a private flashcard desk for university students. Sign in with your institutional .ac.bd email.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            {user ? (
+            {loading ? (
+              <div className="h-12" aria-hidden="true" />
+            ) : user ? (
               <Button asChild size="lg" className="text-base">
                 <Link to="/dashboard">Open your desk</Link>
               </Button>

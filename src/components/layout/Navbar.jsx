@@ -10,12 +10,12 @@ import InkNavLink from '@/components/layout/InkNavLink'
 import { privateLinks, publicLinks } from '@/components/layout/navLinks'
 
 export default function Navbar() {
-  const { user, signOut } = useAuth()
+  const { user, loading, signOut } = useAuth()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
 
-  const links = user ? privateLinks : publicLinks
+  const links = user ? privateLinks : loading ? publicLinks.slice(0, 1) : publicLinks
 
   async function handleSignOut() {
     setSigningOut(true)

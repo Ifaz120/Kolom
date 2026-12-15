@@ -5,6 +5,7 @@ export const publicLinks = [
 ]
 
 export const privateLinks = [
+  { to: '/', label: 'Home', end: true },
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/notes', label: 'My Cards' },
 ]
