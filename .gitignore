@@ -20,5 +20,3 @@ dist-ssr
 # generated
 campus-workspace-source.zip
 
-# temporary file for pasting the Firebase SDK snippet
-firebase-sdk-paste.js
