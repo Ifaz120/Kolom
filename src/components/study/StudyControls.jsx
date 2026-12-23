@@ -4,13 +4,13 @@ import { Button } from '@/components/ui/button'
 export default function StudyControls({ isFlipped, onFlip, onKnown, onReview }) {
   if (!isFlipped) {
     return (
-      <Button size="lg" className="h-14 w-full" onClick={onFlip}>
+      <Button size="lg" className="h-14 w-full short:h-12 short:flex-1" onClick={onFlip}>
         <Eye /> Show answer
       </Button>
     )
   }
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-2 gap-3 short:flex-1 short:*:h-12">
       <Button
         size="lg"
         variant="outline"

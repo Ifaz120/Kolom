@@ -14,12 +14,14 @@ export function cn(...inputs) {
   return twMerge(clsx(inputs))
 }
 
-const dateOnly = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+const thisYear = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
+const otherYear = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
-// "12 Dec 2026". A pending server timestamp (null) reads as "Just now".
-export function formatDate(createdAt) {
+// "12 Dec", or "12 Dec 2025" for another year. A pending server timestamp (null) reads as "Just now".
+export function formatDate(createdAt, now = new Date()) {
   if (!createdAt?.toDate) return 'Just now'
-  return dateOnly.format(createdAt.toDate())
+  const date = createdAt.toDate()
+  return (date.getFullYear() === now.getFullYear() ? thisYear : otherYear).format(date)
 }
 
 // A just-written document can briefly have a null (pending) server timestamp: treat it as "now".
@@ -42,6 +44,11 @@ export function groupByDeck(cards) {
   return [...map.entries()]
     .map(([name, list]) => ({ name, cards: list }))
     .sort((a, b) => a.name.localeCompare(b.name))
+}
+
+// How many sheets a pile of cards is drawn with: enough to tell a thin deck from a thick one.
+export function sheetsFor(count) {
+  return 1 + [2, 5, 15, 30].filter((step) => count >= step).length
 }
 
 // Fisher–Yates; returns a new array.

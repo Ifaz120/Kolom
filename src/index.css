@@ -7,6 +7,7 @@
 @import "@fontsource/hind-siliguri/bengali-600.css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant short (@media (max-height: 30rem)); /* a phone on its side, or a page zoomed far in */
 
 @theme inline {
   /* Bangla sits second, so mixed text uses Hind Siliguri for Bangla letters only. */
@@ -294,6 +295,13 @@
 
 /* Text that continues below fades out instead of being sliced */
 .fade-bottom { mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent); }
+.fade-left, .fade-right {
+  --left: 0rem;
+  --right: 0rem;
+  mask-image: linear-gradient(to right, transparent, #000 var(--left), #000 calc(100% - var(--right)), transparent);
+}
+.fade-left { --left: 3.5rem; }
+.fade-right { --right: 3.5rem; }
 
 /* Loading states wait a moment, so a fast load never flashes one. */
 .appear-late { animation: appear 0.2s 0.3s both; }

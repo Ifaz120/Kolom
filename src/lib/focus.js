@@ -2,5 +2,7 @@
 // focus to the page body. Put it somewhere sensible, but never take it from another control.
 export function focusIfLost(target, container = target) {
   const active = document.activeElement
-  if (!active || active === document.body || container?.contains(active)) target?.focus({ preventScroll: true })
+  // An inert element (a card on its way out) no longer takes keys, so its focus counts as lost.
+  const lost = !active || active === document.body || active.closest('[inert]')
+  if (lost || container?.contains(active)) target?.focus({ preventScroll: true })
 }

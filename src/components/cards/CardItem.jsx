@@ -6,11 +6,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useOverflow } from '@/lib/useOverflow'
 import { cn, formatDate } from '@/lib/utils'
 
-function IconAction({ label, onClick, disabled, children, className }) {
+function IconAction({ label, children, ...props }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant="ghost" size="icon" onClick={onClick} disabled={disabled} aria-label={label} className={className}>
+        <Button variant="ghost" size="icon" aria-label={label} {...props}>
           {children}
         </Button>
       </TooltipTrigger>
@@ -53,7 +53,7 @@ export default function CardItem({ card, onEdit, onDelete, isEditing = false, di
           <span className="shrink-0 text-sm text-muted-foreground">{formatDate(card.createdAt)}</span>
         </div>
         <div className="flex shrink-0">
-          <IconAction label="Edit card" onClick={() => onEdit(card)} disabled={disabled}>
+          <IconAction label="Edit card" data-edit={card.id} onClick={() => onEdit(card)} disabled={disabled}>
             <Pencil />
           </IconAction>
           <IconAction label="Delete card" onClick={() => onDelete(card)} disabled={disabled} className="text-destructive hover:text-destructive">

@@ -4,8 +4,8 @@ import { Progress } from '@/components/ui/progress'
 // Counts finished cards out of a fixed total, so "Review again" never moves the bar back.
 export default function StudyProgress({ done, total, percent, toRevisit }) {
   return (
-    <div className="space-y-2" aria-live="polite">
-      <div className="flex items-center justify-between gap-3 text-sm">
+    <div className="min-w-0 flex-1 space-y-2" aria-live="polite">
+      <div className="flex items-center justify-between gap-3 text-sm tabular-nums">
         <p className="inline-flex items-center gap-1.5 font-medium">
           <Check className="size-4 text-success" aria-hidden="true" /> {done} of {total} done
         </p>

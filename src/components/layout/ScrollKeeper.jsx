@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
+import { useIsPresent } from 'motion/react'
 
-const GIVE_UP_MS = 4000
+const HOLD_MS = 4000
 const positions = new Map() // history entry -> scroll position, for this visit only
 let firstPage = true
 
@@ -11,6 +12,13 @@ export default function ScrollKeeper({ entry, isBack }) {
   const current = useRef(entry)
   const restoring = useRef(false)
 
+  // A page fading out already reads the next page's address, so its layout can change and scroll.
+  const isPresent = useIsPresent()
+  const leaving = useRef(false)
+  useLayoutEffect(() => {
+    leaving.current = !isPresent
+  }, [isPresent])
+
   useLayoutEffect(() => {
     const target = isBack ? (positions.get(current.current) ?? 0) : 0
     const initial = firstPage
@@ -19,7 +27,7 @@ export default function ScrollKeeper({ entry, isBack }) {
     if (!initial) window.scrollTo(0, target)
 
     const save = () => {
-      if (!restoring.current) positions.set(current.current, window.scrollY)
+      if (!restoring.current && !leaving.current) positions.set(current.current, window.scrollY)
     }
     // After a refresh the browser restores the position itself.
     const handBack = () => {
@@ -28,19 +36,18 @@ export default function ScrollKeeper({ entry, isBack }) {
     window.addEventListener('scroll', save, { passive: true })
     window.addEventListener('pagehide', handBack)
 
-    // Cards load after the page opens, so keep trying until it is tall enough, unless the
-    // student starts scrolling first.
+    // Cards load after the page opens and replace their placeholders, which moves everything. Hold
+    // the position while that happens, unless the student starts doing something first.
     let stop = () => {}
-    if (!initial && window.scrollY < target) {
+    if (!initial && target > 0) {
       restoring.current = true
-      const observer = new ResizeObserver(() => {
-        window.scrollTo(0, target)
-        if (window.scrollY >= target - 1) stop()
-      })
+      document.documentElement.style.overflowAnchor = 'none' // or the browser moves the page itself
+      const observer = new ResizeObserver(() => window.scrollTo(0, target))
       const inputs = ['wheel', 'touchstart', 'keydown', 'pointerdown']
-      const timer = setTimeout(() => stop(), GIVE_UP_MS)
+      const timer = setTimeout(() => stop(), HOLD_MS)
       stop = () => {
         restoring.current = false
+        document.documentElement.style.overflowAnchor = ''
         observer.disconnect()
         clearTimeout(timer)
         inputs.forEach((name) => window.removeEventListener(name, stop))

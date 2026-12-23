@@ -7,7 +7,8 @@ const Toaster = ({ ...props }) => {
   return (
     <Sonner
       theme={theme}
-      toastOptions={{ style: { boxShadow: "var(--elev-float)", fontSize: "0.9375rem" } }}
+      // pointerEvents: an open dialog turns the rest of the page off, and a tap would go through the toast.
+      toastOptions={{ style: { boxShadow: "var(--elev-float)", fontSize: "0.9375rem", pointerEvents: "auto" } }}
       className="toaster group"
       position="bottom-right"
       mobileOffset={{ bottom: "calc(1rem + env(safe-area-inset-bottom))" }}
