@@ -24,7 +24,7 @@ export default function Home() {
   const { user, loading } = useAuth()
   usePageTitle()
   return (
-    <div className="space-y-20 sm:space-y-28">
+    <div className="space-y-section">
       {/* Hero */}
       <section className="relative grid items-center gap-12 pt-4 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8">
         <motion.div
@@ -33,7 +33,7 @@ export default function Home() {
           transition={{ duration: 0.5, ease: 'easeOut' }}
           className="relative"
         >
-          <h1 className="text-[2.6rem] leading-[1.05] font-semibold tracking-tight sm:text-6xl lg:text-7xl">
+          <h1 className="text-display font-semibold">
             Write it once. Remember it for the exam.
           </h1>
           <p className="mt-6 max-w-xl text-lg text-muted-foreground sm:text-xl">
@@ -43,15 +43,15 @@ export default function Home() {
             {loading ? (
               <div className="h-12" aria-hidden="true" />
             ) : user ? (
-              <Button asChild size="lg" className="text-base">
+              <Button asChild size="lg">
                 <Link to="/dashboard">Open your desk</Link>
               </Button>
             ) : (
               <>
-                <Button asChild size="lg" className="text-base">
+                <Button asChild size="lg">
                   <Link to="/register">Start writing cards</Link>
                 </Button>
-                <Button asChild size="lg" variant="outline" className="text-base">
+                <Button asChild size="lg" variant="outline">
                   <Link to="/login">Sign in</Link>
                 </Button>
               </>
@@ -73,12 +73,12 @@ export default function Home() {
 
       {/* How it works */}
       <section aria-labelledby="how-title">
-        <h2 id="how-title" className="text-3xl font-semibold sm:text-4xl">How it works</h2>
+        <h2 id="how-title" className="text-h1 font-semibold">How it works</h2>
         <ol className="mt-8 grid gap-8 md:grid-cols-3">
           {STEPS.map(({ icon: Icon, title, text }, i) => (
             <li key={title} className="relative border-t-2 border-foreground/80 pt-5">
               <span className="font-display text-5xl font-semibold text-margin/80" aria-hidden="true">{i + 1}</span>
-              <h3 className="mt-2 flex items-center gap-2 text-xl font-semibold">
+              <h3 className="mt-2 flex items-center gap-2 text-h3 font-semibold">
                 <Icon className="size-5 text-primary" aria-hidden="true" /> {title}
               </h3>
               <p className="mt-2 text-muted-foreground">{text}</p>
@@ -89,16 +89,16 @@ export default function Home() {
 
       {/* Features */}
       <section aria-labelledby="features-title">
-        <h2 id="features-title" className="text-3xl font-semibold sm:text-4xl">Made for the way you actually revise</h2>
+        <h2 id="features-title" className="text-h1 font-semibold">Made for the way you actually revise</h2>
         <div className="mt-8 grid gap-5 sm:grid-cols-2">
           {FEATURES.map(({ icon: Icon, title, text }) => (
-            <Card key={title} className="hover-lift gap-3 py-6">
+            <Card key={title} className="gap-3 py-6">
               <CardContent className="flex gap-4">
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <h3 className="text-xl font-semibold">{title}</h3>
+                  <h3 className="text-h3 font-semibold">{title}</h3>
                   <p className="mt-1 text-muted-foreground">{text}</p>
                 </div>
               </CardContent>
@@ -112,7 +112,7 @@ export default function Home() {
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-12">
           <p lang="bn" className="font-bangla text-7xl font-medium sm:text-8xl" aria-hidden="true">কলম</p>
           <div>
-            <h2 id="why-title" className="text-2xl font-semibold sm:text-3xl">Why “Kolom”?</h2>
+            <h2 id="why-title" className="text-h2 font-semibold">Why “Kolom”?</h2>
             <p className="mt-3 max-w-xl text-lg opacity-90">
               Kolom means “pen” in Bangla. Before apps, we wrote our revision notes with a kolom, and the writing is
               what made them stick. This is that desk, kept on a screen.

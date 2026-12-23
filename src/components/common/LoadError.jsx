@@ -31,9 +31,9 @@ export default function LoadError({ message, onRetry, stale = false }) {
   }
 
   return (
-    <div role="alert" className="flex flex-col items-center rounded-xl border bg-card px-6 py-12 text-center">
+    <div role="alert" className="flex flex-col items-center surface px-6 py-12 text-center">
       <CloudOff className="mb-4 size-10 text-muted-foreground" aria-hidden="true" />
-      <h2 className="text-xl font-semibold">Your cards didn&apos;t load</h2>
+      <h2 className="text-h3 font-semibold">Your cards didn&apos;t load</h2>
       <p className="mt-1 mb-5 max-w-sm text-muted-foreground">{message}</p>
       {button}
     </div>

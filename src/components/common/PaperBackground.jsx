@@ -1,4 +1,4 @@
-// Fixed, pointer-less paper grain behind the whole app (tiny inline SVG noise, ~3.5% opacity).
+// The desk behind the whole app: fine grain, plus a warm lamp glow in the dark theme.
 export default function PaperBackground() {
-  return <div className="paper-grain" aria-hidden="true" />
+  return <div className="desk" aria-hidden="true" />
 }

@@ -248,6 +248,7 @@ export default function Notes() {
                 </div>
                 <Button
                   variant="outline"
+                  className="h-11"
                   onClick={() => setSort((s) => (s === 'newest' ? 'oldest' : 'newest'))}
                   aria-label={`Sort order: ${sort}. Press to switch`}
                 >
@@ -258,7 +259,7 @@ export default function Notes() {
 
               {status === 'loading' ? (
                 <div className="grid gap-5 md:grid-cols-2">
-                  {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-40 rounded-xl" />)}
+                  {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-40 rounded-paper" />)}
                 </div>
               ) : cards.length === 0 ? (
                 <EmptyState title="Your desk is empty." description="Write your first card above. A question on the front, the answer on the back." />

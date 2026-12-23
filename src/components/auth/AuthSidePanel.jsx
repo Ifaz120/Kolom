@@ -17,14 +17,13 @@ export default function AuthSidePanel() {
   }, [])
 
   return (
-    <aside className="relative hidden overflow-hidden rounded-2xl border bg-card p-10 shadow-paper lg:flex lg:flex-col lg:justify-between">
-      <div className="index-card pointer-events-none absolute inset-0 rounded-2xl border-0 bg-transparent shadow-none [--margin-x:3.5rem]" aria-hidden="true" />
+    <aside className="relative hidden overflow-hidden index-card p-10 [--margin-x:3.5rem] lg:flex lg:flex-col lg:justify-between">
       <div className="relative pl-[4.75rem]">
-        <p lang="bn" className="font-bangla text-6xl font-medium text-margin">কলম</p>
+        <p lang="bn" className="font-bangla text-6xl leading-tight font-medium text-margin">কলম</p>
         <p className="mt-1 text-muted-foreground">the pen you revised with, before apps.</p>
       </div>
       <NibIllustration className="relative mx-auto my-6 h-64 text-primary" />
-      <div className="relative min-h-28 pl-[4.75rem]">
+      <div className="ruled relative -mx-10 -mb-10 min-h-44 pr-10 pl-[7.25rem] [--line:2.5rem]">
         <AnimatePresence mode="wait">
           <motion.blockquote
             key={i}
@@ -32,7 +31,7 @@ export default function AuthSidePanel() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
-            className="font-display text-2xl leading-snug"
+            className="font-display text-2xl leading-(--line)"
           >
             {QUOTES[i]}
           </motion.blockquote>

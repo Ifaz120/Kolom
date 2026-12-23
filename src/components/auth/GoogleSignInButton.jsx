@@ -14,7 +14,7 @@ function GoogleLogo() {
 
 export default function GoogleSignInButton({ onClick, busy = false, disabled = false }) {
   return (
-    <Button type="button" variant="outline" size="lg" className="w-full text-sm" onClick={onClick} disabled={busy || disabled}>
+    <Button type="button" variant="outline" size="lg" className="w-full" onClick={onClick} disabled={busy || disabled}>
       {busy ? <Loader2 className="animate-spin" /> : <GoogleLogo />}
       Continue with Google
     </Button>

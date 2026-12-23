@@ -1,9 +1,13 @@
+import { Suspense } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useLocation, useNavigationType, useOutlet } from 'react-router-dom'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import ScrollKeeper from '@/components/layout/ScrollKeeper'
+import ErrorBoundary from '@/components/common/ErrorBoundary'
+import FullPageLoader from '@/components/common/FullPageLoader'
 import PaperBackground from '@/components/common/PaperBackground'
+import { easeOut, settle } from '@/lib/motion'
 
 export default function AppLayout() {
   const location = useLocation()
@@ -20,17 +24,20 @@ export default function AppLayout() {
         Skip to content
       </a>
       <Navbar />
-      <main id="main" className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-8 sm:px-6 sm:py-12">
+      <main id="main" className="mx-auto w-full max-w-page flex-1 px-4 py-8 sm:px-6 sm:py-12">
         <AnimatePresence mode="wait">
           <motion.div
             key={location.pathname}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
+            exit={{ opacity: 0, transition: { duration: 0.12, ease: easeOut } }}
+            transition={settle}
           >
             <ScrollKeeper entry={location.key} isBack={isBack} />
-            {outlet}
+            {/* Inside the page wrapper, so both start fresh on every page and the navbar always works. */}
+            <ErrorBoundary>
+              <Suspense fallback={<FullPageLoader label="Opening the page…" />}>{outlet}</Suspense>
+            </ErrorBoundary>
           </motion.div>
         </AnimatePresence>
       </main>

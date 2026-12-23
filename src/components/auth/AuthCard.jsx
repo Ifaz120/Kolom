@@ -65,7 +65,7 @@ export default function AuthCard({
   return (
     <Card className="mx-auto w-full max-w-md gap-5">
       <CardHeader>
-        <CardTitle className="font-display text-3xl font-semibold leading-tight">
+        <CardTitle className="font-display text-h2 font-semibold">
           {isRegister ? 'Start your desk' : 'Welcome back'}
         </CardTitle>
         <CardDescription className="text-base">
@@ -159,7 +159,7 @@ export default function AuthCard({
             </div>
           )}
 
-          <Button type="submit" size="lg" className="w-full text-sm" disabled={anyBusy}>
+          <Button type="submit" size="lg" className="w-full" disabled={anyBusy}>
             {busy && !unverified && <Loader2 className="animate-spin" />}
             {isRegister ? 'Create account' : 'Sign in'}
           </Button>
@@ -173,18 +173,18 @@ export default function AuthCard({
 
         <GoogleSignInButton onClick={handleGoogle} busy={googleBusy} disabled={busy} />
 
-        <p className="text-center text-sm text-muted-foreground">
+        <p className="text-center text-muted-foreground">
           {isRegister ? (
             <>
               Already have an account?{' '}
-              <Link to="/login" className="font-medium text-primary underline-offset-4 hover:underline">
+              <Link to="/login" className="hit-area font-medium text-primary underline-offset-4 hover:underline">
                 Sign in
               </Link>
             </>
           ) : (
             <>
               New to Kolom?{' '}
-              <Link to="/register" className="font-medium text-primary underline-offset-4 hover:underline">
+              <Link to="/register" className="hit-area font-medium text-primary underline-offset-4 hover:underline">
                 Create an account
               </Link>
             </>

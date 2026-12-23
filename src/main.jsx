@@ -6,6 +6,7 @@ import { ThemeProvider } from '@/context/ThemeContext'
 import { AuthProvider } from '@/context/AuthContext'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { Toaster } from '@/components/ui/sonner'
+import ErrorBoundary from '@/components/common/ErrorBoundary'
 import SetupMessage from '@/components/common/SetupMessage'
 import { missingConfigKeys } from '@/firebase'
 import App from '@/App'
@@ -22,7 +23,9 @@ else root.render(
           {/* reducedMotion="user": slides/flips become instant when the OS asks for less motion */}
           <MotionConfig reducedMotion="user">
             <TooltipProvider>
-              <App />
+              <ErrorBoundary>
+                <App />
+              </ErrorBoundary>
             </TooltipProvider>
           </MotionConfig>
           <Toaster />

@@ -1,6 +1,14 @@
 import { clsx } from 'clsx'
-import { twMerge } from 'tailwind-merge'
+import { extendTailwindMerge } from 'tailwind-merge'
 import { DEFAULT_DECK } from '@/lib/validators'
+
+// Custom names from the @theme block in index.css. Without this, tailwind-merge takes `text-h1` for a
+// colour and drops it next to a real one.
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: { text: ['display', 'h1', 'h2', 'h3'], shadow: ['paper', 'lift', 'float'], radius: ['paper'] },
+  },
+})
 
 export function cn(...inputs) {
   return twMerge(clsx(inputs))

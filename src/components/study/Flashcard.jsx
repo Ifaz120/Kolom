@@ -3,9 +3,13 @@ import { motion, useReducedMotion } from 'motion/react'
 import { ArrowDown } from 'lucide-react'
 import { focusIfLost } from '@/lib/focus'
 import { useOverflow } from '@/lib/useOverflow'
+import { flip } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
-function Face({ children, className, label, scrollRef, back = false, hidden = false, flat = false }) {
+const QUESTION_LINES = '[--line:2.25rem] sm:[--line:3rem]'
+const ANSWER_LINES = '[--line:2rem] sm:[--line:2.25rem]'
+
+function Face({ children, className, label, scrollRef, back = false, hidden = false, flat = false, lines }) {
   const id = useId()
   const { overflows, atEnd, measure } = useOverflow(scrollRef, children)
   const more = overflows && !atEnd
@@ -13,14 +17,14 @@ function Face({ children, className, label, scrollRef, back = false, hidden = fa
     <div
       inert={hidden}
       className={cn(
-        'index-card index-card--pad col-start-1 row-start-1 flex min-h-[17rem] min-w-0 flex-col p-6 pr-6 sm:min-h-[22rem] sm:p-10 sm:[--pad:2rem]',
+        'index-card has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-ring col-start-1 row-start-1 flex min-h-[17rem] min-w-0 flex-col sm:min-h-[22rem] sm:[--margin-x:3.5rem] sm:[--pad:1.5rem]',
         !flat && 'backface-hidden',
         className,
       )}
       style={back ? { transform: 'rotateY(180deg)' } : undefined}
     >
-      <p className="text-sm text-muted-foreground">{label}</p>
-      {/* Focusable so it can be read out and scrolled with the keyboard. */}
+      <p className="index-card--pad pt-4 pb-3 text-sm text-muted-foreground">{label}</p>
+      {/* Focusable so it can be read out and scrolled with the keyboard. The ring goes around the card. */}
       <div
         ref={scrollRef}
         role="group"
@@ -28,12 +32,15 @@ function Face({ children, className, label, scrollRef, back = false, hidden = fa
         aria-describedby={id}
         tabIndex={overflows ? 0 : -1}
         onScroll={measure}
-        className={cn('my-auto max-h-[min(22rem,38dvh)] overflow-y-auto overscroll-contain py-4', more && 'fade-bottom')}
+        className={cn('max-h-[max(13.75rem,min(22rem,38dvh))] flex-1 overflow-y-auto overscroll-contain outline-none', more && 'fade-bottom')}
       >
-        <div id={id}>{children}</div>
+        {/* The lines belong to the text, so they scroll with it. */}
+        <div id={id} className={cn('ruled index-card--pad min-h-full pr-5 [--ruled-top:0.25rem] sm:pr-10', lines)}>
+          {children}
+        </div>
       </div>
       {overflows && (
-        <p aria-hidden="true" className={cn('flex items-center gap-1 text-sm font-medium text-primary', atEnd && 'invisible')}>
+        <p aria-hidden="true" className={cn('index-card--pad flex items-center gap-1 pt-2 pb-3 text-sm font-medium text-primary', atEnd && 'invisible')}>
           <ArrowDown className="size-4" /> More below
         </p>
       )}
@@ -63,18 +70,18 @@ export default function Flashcard({ card, isFlipped, onFlip, onShown }) {
     onFlip()
   }
 
-  const question = <p className="font-display text-2xl leading-relaxed whitespace-pre-wrap wrap-anywhere sm:text-[2rem]">{card.title}</p>
-  const answer = <p className="text-lg leading-relaxed whitespace-pre-wrap wrap-anywhere sm:text-xl">{card.content}</p>
+  const question = <p className="font-display text-2xl leading-(--line) whitespace-pre-wrap wrap-anywhere sm:text-[2rem]">{card.title}</p>
+  const answer = <p className="text-lg leading-(--line) whitespace-pre-wrap wrap-anywhere sm:text-xl">{card.content}</p>
 
   return (
-    <div ref={cardRef} data-testid="flashcard" data-flipped={isFlipped} onClick={handleClick} className="perspective cursor-pointer rounded-xl">
+    <div ref={cardRef} data-testid="flashcard" data-flipped={isFlipped} onClick={handleClick} className="perspective cursor-pointer rounded-paper">
       {reduce ? (
         // Reduced motion: swap instantly instead of rotating.
         <div className="grid grid-cols-1">
           {isFlipped ? (
-            <Face key="back" flat label="Answer" scrollRef={backRef}>{answer}</Face>
+            <Face key="back" flat label="Answer" lines={ANSWER_LINES} scrollRef={backRef}>{answer}</Face>
           ) : (
-            <Face key="front" flat label="Question" scrollRef={frontRef}>{question}</Face>
+            <Face key="front" flat label="Question" lines={QUESTION_LINES} scrollRef={frontRef}>{question}</Face>
           )}
         </div>
       ) : (
@@ -82,10 +89,10 @@ export default function Flashcard({ card, isFlipped, onFlip, onShown }) {
           className="preserve-3d grid grid-cols-1"
           initial={false}
           animate={{ rotateY: isFlipped ? 180 : 0 }}
-          transition={{ type: 'spring', duration: 0.6, bounce: 0.18 }}
+          transition={flip}
         >
-          <Face label="Question" hidden={isFlipped} scrollRef={frontRef}>{question}</Face>
-          <Face back label="Answer" hidden={!isFlipped} scrollRef={backRef} className="border-primary/40">{answer}</Face>
+          <Face label="Question" lines={QUESTION_LINES} hidden={isFlipped} scrollRef={frontRef}>{question}</Face>
+          <Face back label="Answer" lines={ANSWER_LINES} hidden={!isFlipped} scrollRef={backRef} className="border-primary/40">{answer}</Face>
         </motion.div>
       )}
     </div>

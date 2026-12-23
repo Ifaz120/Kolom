@@ -14,7 +14,7 @@ const NEW_DECK = '__new__'
 
 function Counter({ value, max }) {
   return (
-    <span className={cn('text-xs tabular-nums', value > max * 0.95 ? 'text-margin' : 'text-muted-foreground')}>
+    <span className={cn('text-sm tabular-nums', value > max * 0.95 ? 'text-margin' : 'text-muted-foreground')}>
       {value}/{max}
     </span>
   )
@@ -52,11 +52,11 @@ export default function CardForm({ draft, onDraftChange, fallbackDeck, editing, 
       noValidate
       aria-label={editing ? 'Edit card' : 'New card'}
       className={cn(
-        'index-card index-card--pad space-y-5 p-5 pr-5 transition-shadow duration-500 sm:p-6 sm:[--pad:1.5rem]',
-        highlight && 'ring-2 ring-primary shadow-lift',
+        'surface space-y-5 p-5 transition-shadow duration-300 sm:p-6',
+        highlight && 'ring-2 ring-primary',
       )}
     >
-      <h2 className="text-2xl font-semibold">{editing ? 'Edit card' : 'Write a card'}</h2>
+      <h2 className="text-h2 font-semibold">{editing ? 'Edit card' : 'Write a card'}</h2>
 
       <div aria-live="polite" className="empty:hidden">
         {error && (
@@ -78,7 +78,7 @@ export default function CardForm({ draft, onDraftChange, fallbackDeck, editing, 
           maxLength={TITLE_MAX}
           rows={2}
           placeholder="What is the time complexity of binary search?"
-          className="min-h-16 bg-card/70 font-display text-lg"
+          className="min-h-16 font-display text-lg"
           disabled={busy}
         />
       </div>
@@ -95,7 +95,7 @@ export default function CardForm({ draft, onDraftChange, fallbackDeck, editing, 
           maxLength={CONTENT_MAX}
           rows={4}
           placeholder="O(log n): each step halves the search range."
-          className="min-h-28 bg-card/70"
+          className="min-h-28"
           disabled={busy}
         />
       </div>
@@ -104,7 +104,7 @@ export default function CardForm({ draft, onDraftChange, fallbackDeck, editing, 
         <Label htmlFor="card-deck">Deck</Label>
         <div className={cn('grid grid-cols-1 gap-3', naming && 'sm:grid-cols-2')}>
           <Select value={choice} onValueChange={chooseDeck} disabled={busy}>
-            <SelectTrigger id="card-deck" className="bg-card/70">
+            <SelectTrigger id="card-deck">
               <SelectValue placeholder="Choose a deck" />
             </SelectTrigger>
             <SelectContent
@@ -132,7 +132,6 @@ export default function CardForm({ draft, onDraftChange, fallbackDeck, editing, 
               onChange={(e) => onDraftChange({ newDeck: e.target.value })}
               maxLength={DECK_MAX}
               placeholder="e.g. CSE-2340"
-              className="bg-card/70"
               disabled={busy}
             />
           )}
@@ -141,11 +140,11 @@ export default function CardForm({ draft, onDraftChange, fallbackDeck, editing, 
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         {editing && (
-          <Button type="button" variant="ghost" size="lg" className="text-sm" onClick={onCancel} disabled={busy}>
+          <Button type="button" variant="ghost" size="lg" onClick={onCancel} disabled={busy}>
             Cancel edit
           </Button>
         )}
-        <Button type="submit" size="lg" className="text-sm" disabled={busy}>
+        <Button type="submit" size="lg" disabled={busy}>
           {busy ? <Loader2 className="animate-spin" /> : editing ? <Save /> : <Plus />}
           {editing ? 'Update card' : 'Add card'}
         </Button>

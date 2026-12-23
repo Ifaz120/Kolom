@@ -8,8 +8,8 @@ export function NibMark({ className = '', ...props }) {
         fillRule="evenodd"
         d="M9.5 3h13c.4 5.4 1.9 8.4 1.9 11.2 0 2.9-1.6 5.3-3.7 7.6L16 29.5l-4.7-7.7C9.2 19.500 7.600 17.100 7.600 14.200 7.600 11.400 9.100 8.400 9.500 3Zm6.500 8.300a2.100 2.100 0 1 0 0 4.200 2.100 2.100 0 0 0 0-4.200Z"
       />
-      <path d="M16 15.500v13" stroke="var(--background)" strokeWidth="1.1" strokeLinecap="round" fill="none" />
-      <path d="M9.800 6h12.400" stroke="var(--background)" strokeWidth="1" strokeLinecap="round" opacity="0.55" fill="none" />
+      <path d="M16 15.500v13" stroke="var(--nib-cut, var(--background))" strokeWidth="1.1" strokeLinecap="round" fill="none" />
+      <path d="M9.800 6h12.400" stroke="var(--nib-cut, var(--background))" strokeWidth="1" strokeLinecap="round" opacity="0.55" fill="none" />
     </svg>
   )
 }
@@ -17,7 +17,7 @@ export function NibMark({ className = '', ...props }) {
 export function NotebookIllustration({ className = '' }) {
   return (
     <svg viewBox="0 0 200 140" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M100 30c-14-9-38-11-64-6v76c26-5 50-3 64 6 14-9 38-11 64-6V24c-26-5-50-3-64 6Z" fill="var(--card)" />
+      <path d="M100 30c-14-9-38-11-64-6v76c26-5 50-3 64 6 14-9 38-11 64-6V24c-26-5-50-3-64 6Z" fill="var(--paper)" />
       <path d="M100 30v76" />
       <path d="M48 42c14-2 28-1 40 4M48 56c14-2 28-1 40 4M48 70c14-2 28-1 40 4" opacity="0.4" />
       <path d="M112 46c12-5 26-6 40-4M112 60c12-5 26-6 40-4" opacity="0.4" />
@@ -34,7 +34,7 @@ export function NotebookIllustration({ className = '' }) {
 export function TornPageIllustration({ className = '' }) {
   return (
     <svg viewBox="0 0 220 180" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M50 18h104l12 8v100l-9 6 8 7-10 7 8 7-12 6H50V18Z" fill="var(--card)" transform="rotate(-4 110 90)" />
+      <path d="M50 18h104l12 8v100l-9 6 8 7-10 7 8 7-12 6H50V18Z" fill="var(--paper)" transform="rotate(-4 110 90)" />
       <g transform="rotate(-4 110 90)">
         <path d="M70 18v146" stroke="var(--margin)" opacity="0.7" />
         <path d="M82 50h62M82 70h50M82 90h58M82 110h34" opacity="0.4" />

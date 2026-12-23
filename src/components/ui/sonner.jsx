@@ -7,8 +7,10 @@ const Toaster = ({ ...props }) => {
   return (
     <Sonner
       theme={theme}
+      toastOptions={{ style: { boxShadow: "var(--elev-float)", fontSize: "0.9375rem" } }}
       className="toaster group"
       position="bottom-right"
+      mobileOffset={{ bottom: "calc(1rem + env(safe-area-inset-bottom))" }}
       icons={{
         success: <CircleCheckIcon className="size-4 text-success" />,
         info: <InfoIcon className="size-4" />,
@@ -20,7 +22,8 @@ const Toaster = ({ ...props }) => {
         "--normal-bg": "var(--popover)",
         "--normal-text": "var(--popover-foreground)",
         "--normal-border": "var(--border)",
-        "--border-radius": "var(--radius-card)",
+        "--border-radius": "0.75rem",
+        fontFamily: "inherit",
       }}
       {...props}
     />

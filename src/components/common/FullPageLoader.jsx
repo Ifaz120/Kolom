@@ -5,7 +5,7 @@ import { NibMark } from '@/components/common/Illustrations'
 export default function FullPageLoader({ label = 'Loading…' }) {
   const reduce = useReducedMotion()
   return (
-    <div role="status" aria-live="polite" className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-muted-foreground">
+    <div role="status" aria-live="polite" className="appear-late flex min-h-[60vh] flex-col items-center justify-center gap-4 text-muted-foreground">
       <div className="relative h-16 w-44">
         <svg viewBox="0 0 176 64" className="absolute inset-0 size-full" fill="none" aria-hidden="true">
           <motion.path

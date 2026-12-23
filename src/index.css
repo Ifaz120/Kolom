@@ -2,22 +2,34 @@
 @import "tw-animate-css";
 @import "@fontsource-variable/inter/index.css";
 @import "@fontsource-variable/fraunces/opsz.css";
+@import "@fontsource/hind-siliguri/bengali-400.css";
 @import "@fontsource/hind-siliguri/bengali-500.css";
 @import "@fontsource/hind-siliguri/bengali-600.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
-  --font-bangla: "Hind Siliguri", "Noto Serif Bengali", sans-serif;
+  /* Bangla sits second, so mixed text uses Hind Siliguri for Bangla letters only. */
+  --font-sans: "Inter Variable", "Hind Siliguri", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces Variable", "Hind Siliguri", "Iowan Old Style", Georgia, serif;
+  --font-bangla: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
 
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: var(--radius);
-  --radius-lg: var(--radius);
-  --radius-xl: var(--radius-card);
-  --radius-2xl: calc(var(--radius-card) + 4px);
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem; /* controls */
+  --radius-xl: 0.75rem; /* surfaces, menus */
+  --radius-2xl: 1rem; /* dialogs */
+  --radius-paper: 0.375rem; /* index cards: cut card, not a bubble */
 
+  /* Materials */
+  --color-desk: var(--desk);
+  --color-surface: var(--surface);
+  --color-paper: var(--paper);
+  --color-raised: var(--raised);
+  --color-field: var(--field);
+  --color-scrim: var(--scrim);
+
+  /* shadcn names, pointing at the same tokens */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -33,86 +45,129 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-margin: var(--margin);
-  --color-success: var(--success);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
 
   /* `inline` bakes values into the utilities, so point at variables that each theme defines. */
   --shadow-paper: var(--elev-paper);
   --shadow-lift: var(--elev-lift);
+  --shadow-float: var(--elev-float);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Type scale. Add new names to the tailwind-merge config in lib/utils.js. */
+  --text-display: clamp(2.75rem, 7vw, 5.5rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.025em;
+  --text-h1: clamp(2rem, 4vw, 3rem);
+  --text-h1--line-height: 1.2;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: 1.75rem;
+  --text-h2--line-height: 1.2;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.35;
+  --text-h3--letter-spacing: -0.01em;
+
+  --spacing-section: clamp(4rem, 10vw, 8rem);
+  --container-page: 70rem;
 }
 
-/* ---------- "Paper" (light) ---------- */
+/* ---------- Day desk (light) ---------- */
 :root {
-  --radius: 0.5rem; /* inputs, buttons */
-  --radius-card: 0.75rem; /* cards */
+  --desk: #eae2d0;
+  --surface: #f5f0e4;
+  --paper: #fffdf7;
+  --raised: #fffdf7;
+  --field: #fffdf7;
 
-  --background: #f7f3ea;
-  --foreground: #1f2433;
-  --card: #fffdf8;
-  --card-foreground: #1f2433;
-  --popover: #fffdf8;
-  --popover-foreground: #1f2433;
-  --primary: #1e3a8a;
-  --primary-foreground: #fffdf8;
-  --secondary: #efe9da;
-  --secondary-foreground: #1f2433;
-  --muted: #efe9da;
-  --muted-foreground: #6b6a63;
-  --accent: #e6ebf8;
-  --accent-foreground: #1e3a8a;
-  --destructive: #b42318;
-  --border: #e7e0d0;
-  --input: #d6cdb8;
-  --ring: #1e3a8a;
+  --ink: #1b2032;
+  --ink-muted: #585649;
+  --ink-blue: #1e3a8a;
+  --margin: #a8380f;
+  --success: #2b6544;
+  --danger: #a61e14;
+  --on-ink: #fffdf7; /* text on solid ink, green and red */
+  --control: #857b64; /* input borders */
+  --hairline: #d8cdb6;
+  --warning: #fbe7bd;
+  --warning-foreground: #693d05;
 
-  --margin: #c2410c; /* margin red */
-  --success: #3f7d58;
-  --warning: #fbf0d8;
-  --warning-foreground: #7a4a07;
-
-  --rule: rgb(30 58 138 / 0.09); /* ruled index-card lines */
+  --rule: rgb(30 58 138 / 0.16);
+  --rule-margin: rgb(168 56 15 / 0.55);
+  --scrim: rgb(27 32 50 / 0.45);
+  --lamp: transparent;
   --grain-opacity: 0.035;
-  --elev-paper: 0 1px 2px rgb(31 36 51 / 0.06), 0 8px 24px -8px rgb(31 36 51 / 0.12);
-  --elev-lift: 0 2px 4px rgb(31 36 51 / 0.06), 0 16px 32px -10px rgb(31 36 51 / 0.2);
+
+  --elev-paper: 0 1px 1px rgb(62 48 20 / 0.1), 0 6px 16px -6px rgb(62 48 20 / 0.2);
+  --elev-lift: 0 2px 3px rgb(62 48 20 / 0.1), 0 18px 30px -12px rgb(62 48 20 / 0.32);
+  --elev-float: 0 2px 6px rgb(62 48 20 / 0.12), 0 24px 56px -12px rgb(62 48 20 / 0.38);
   color-scheme: light;
 }
 
-/* ---------- "Night ink" (dark) ---------- */
+/* ---------- Night desk under a lamp (dark) ---------- */
 .dark {
-  --background: #12141c;
-  --foreground: #ece7da;
-  --card: #1a1d28;
-  --card-foreground: #ece7da;
-  --popover: #1a1d28;
-  --popover-foreground: #ece7da;
-  --primary: #8fa8ff;
-  --primary-foreground: #12141c;
-  --secondary: #232736;
-  --secondary-foreground: #ece7da;
-  --muted: #232736;
-  --muted-foreground: #a3a095;
-  --accent: #232a44;
-  --accent-foreground: #b4c4ff;
-  --destructive: #f2766b;
-  --border: #2a2e3d;
-  --input: #3a3f52;
-  --ring: #8fa8ff;
+  --desk: #0d0f16;
+  --surface: #171a25;
+  --paper: #222735;
+  --raised: #2c3243;
+  --field: #10131c;
 
-  --margin: #f08a5d;
-  --success: #6db88a;
-  --warning: #2e2616;
+  --ink: #f0eadc;
+  --ink-muted: #b0ac9e;
+  --ink-blue: #a3b6ff;
+  --margin: #f49a73;
+  --success: #82cba0;
+  --danger: #f7968c;
+  --on-ink: #0d0f16;
+  --control: #7c84a0;
+  --hairline: #343a4d;
+  --warning: #38290f;
   --warning-foreground: #f3d28a;
 
-  --rule: rgb(143 168 255 / 0.08);
-  --grain-opacity: 0.05;
+  --rule: rgb(163 182 255 / 0.16);
+  --rule-margin: rgb(244 154 115 / 0.55);
+  --scrim: rgb(4 5 9 / 0.68);
+  --lamp: rgb(255 208 140 / 0.1);
+  --grain-opacity: 0.04;
+
+  /* The inset line is the lamp catching the top edge. Shadows alone vanish on a dark desk. */
+  --elev-paper: inset 0 1px 0 rgb(255 236 205 / 0.07), 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 20px -8px rgb(0 0 0 / 0.6);
+  --elev-lift: inset 0 1px 0 rgb(255 236 205 / 0.1), 0 2px 4px rgb(0 0 0 / 0.4), 0 20px 34px -12px rgb(0 0 0 / 0.75);
+  --elev-float: inset 0 1px 0 rgb(255 236 205 / 0.09), 0 4px 10px rgb(0 0 0 / 0.4), 0 28px 64px -12px rgb(0 0 0 / 0.85);
   color-scheme: dark;
-  --elev-paper: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.5);
-  --elev-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 16px 32px -10px rgb(0 0 0 / 0.6);
+}
+
+/* shadcn names. The fills are tints of ink, so they work on every material in both themes. */
+:root, .dark {
+  --background: var(--desk);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--raised);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink-blue);
+  --primary-foreground: var(--on-ink);
+  --secondary: color-mix(in srgb, var(--ink) 8%, transparent);
+  --secondary-foreground: var(--ink);
+  --muted: var(--secondary);
+  --muted-foreground: var(--ink-muted);
+  --accent: color-mix(in srgb, var(--ink-blue) 11%, transparent);
+  --accent-foreground: var(--ink-blue);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--on-ink);
+  --success-foreground: var(--on-ink);
+  --border: var(--hairline);
+  --input: var(--control);
+  --ring: var(--ink-blue);
 }
 
 @layer base {
@@ -133,9 +188,9 @@
     font-family: var(--font-display);
     font-optical-sizing: auto;
     text-wrap: balance;
-    letter-spacing: -0.015em;
   }
   p { text-wrap: pretty; }
+  ::selection { background: var(--ink-blue); color: var(--on-ink); }
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
@@ -143,32 +198,52 @@
   button, [role="button"], a, summary { touch-action: manipulation; }
 }
 
+/* Small controls and text links keep their size but answer a 44px tall touch. */
+@utility hit-area {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: max(100%, 2.75rem);
+    translate: 0 -50%;
+  }
+}
+
 @layer components {
-/* Paper grain: tiny SVG noise, fixed behind everything */
-.paper-grain {
+/* ---------- Materials ---------- */
+
+/* Desk: fixed behind everything. At night a warm lamp lights the top of it. */
+.desk {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  background-image: radial-gradient(ellipse 60rem 34rem at 50% -8rem, var(--lamp), transparent);
+}
+.desk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   opacity: var(--grain-opacity);
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.2  0 0 0 0 0.2  0 0 0 0 0.2  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
-.dark .paper-grain { filter: invert(1); }
+.dark .desk::after { filter: invert(1); }
 
-/* Index card: ruled lines + red margin line */
+/* Surface: forms, settings, stats. Flat and quiet, no lines and no shadow. */
+.surface {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+}
+
+/* Paper: a real index card, with its red margin line. Put the text in a .ruled block. */
 .index-card {
   position: relative;
-  background-color: var(--card);
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 31px,
-    var(--rule) 31px,
-    var(--rule) 32px
-  );
-  background-position: 0 14px;
+  background-color: var(--paper);
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-paper);
   box-shadow: var(--elev-paper);
 }
 .index-card::before {
@@ -178,12 +253,28 @@
   bottom: 0;
   left: var(--margin-x, 2.25rem);
   width: 1px;
-  background: var(--margin);
-  opacity: 0.55;
+  background: var(--rule-margin);
   pointer-events: none;
 }
 
-.hover-lift { transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s; }
+/* Ruled lines that the text sits on. Everything inside must keep `line-height: var(--line)`
+   (use `leading-(--line)` next to a text-* class) and have no vertical margin or padding.
+   Each rule is drawn 81% down its line, just under the baseline of Inter and Fraunces. */
+.ruled {
+  --at: calc(var(--line, 2rem) * 0.8125);
+  line-height: var(--line, 2rem);
+  padding-top: var(--ruled-top, 1rem);
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 var(--at),
+    var(--rule) var(--at) calc(var(--at) + 1px),
+    transparent calc(var(--at) + 1px) var(--line, 2rem)
+  ) 0 var(--ruled-top, 1rem) / 100% 100% no-repeat;
+}
+
+/* ---------- Motion ---------- */
+
+.hover-lift { transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out); }
 
 /* Lifts are for a real mouse only: on touch, :hover sticks after a tap. */
 @media (hover: hover) and (pointer: fine) {
@@ -197,26 +288,40 @@
 .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 
 /* Hero card flip */
-.flip-card { rotate: -2deg; transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), rotate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.flip-inner { transition: transform 0.7s cubic-bezier(0.34, 1.3, 0.5, 1); transform-style: preserve-3d; }
+.flip-card { rotate: -2deg; transition: translate 0.3s var(--ease-out), rotate 0.3s var(--ease-out); }
+.flip-inner { transition: transform 0.6s cubic-bezier(0.34, 1.2, 0.5, 1); transform-style: preserve-3d; }
 .flip-card[data-flipped="true"] .flip-inner { transform: rotateY(180deg); }
 
 /* Text that continues below fades out instead of being sliced */
 .fade-bottom { mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent); }
+
+/* Loading states wait a moment, so a fast load never flashes one. */
+.appear-late { animation: appear 0.2s 0.3s both; }
 
 }
 
 /* Unlayered on purpose: beats p-* utilities so text always clears the margin line. */
 .index-card--pad { padding-left: calc(var(--margin-x, 2.25rem) + var(--pad, 1rem)); }
 
-/* Fountain-pen stroke used by the loader */
-@keyframes ink-draw { to { stroke-dashoffset: 0; } }
+@keyframes appear { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
+  }
+  /* Menus, dialogs and sheets fade in place instead of sliding or growing. */
+  [data-slot$="-content"], [data-slot$="-overlay"] {
+    animation-duration: 150ms !important;
+    --tw-enter-opacity: 0 !important;
+    --tw-enter-scale: 1 !important;
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-exit-opacity: 0 !important;
+    --tw-exit-scale: 1 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
   }
   .flip-inner { transition: none; }
   .hover-lift, .hover-lift:hover { transform: none; transition: none; }

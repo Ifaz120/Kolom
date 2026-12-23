@@ -4,15 +4,15 @@ import { cn } from '@/lib/utils'
 export default function DeckFilter({ decks, value, onDeckChange, totalCount }) {
   const chip = (active) =>
     cn(
-      'inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors active:scale-[0.97]',
+      'inline-flex min-h-9 max-w-full pointer-coarse:min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-[scale,background-color,color,border-color] duration-150 ease-out active:scale-[0.98] motion-reduce:active:scale-100',
       active
         ? 'border-primary bg-primary text-primary-foreground'
-        : 'border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground',
+        : 'border-input/60 text-muted-foreground hover:border-primary/60 hover:bg-accent hover:text-foreground',
     )
   return (
     <div role="group" aria-label="Filter by deck" className="flex flex-wrap gap-2">
       <button type="button" className={chip(value === '')} aria-pressed={value === ''} onClick={() => onDeckChange('')}>
-        All <span className="opacity-70">{totalCount}</span>
+        All <span className="tabular-nums">{totalCount}</span>
       </button>
       {decks.map((d) => (
         <button
@@ -23,7 +23,7 @@ export default function DeckFilter({ decks, value, onDeckChange, totalCount }) {
           onClick={() => onDeckChange(d.name)}
           title={d.name}
         >
-          <span className="truncate">{d.name}</span> <span className="opacity-70">{d.cards.length}</span>
+          <span className="truncate">{d.name}</span> <span className="tabular-nums">{d.cards.length}</span>
         </button>
       ))}
     </div>

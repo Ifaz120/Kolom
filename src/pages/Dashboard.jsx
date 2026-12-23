@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { toast } from 'sonner'
-import { BadgeCheck, CalendarPlus, Check, Copy, Layers, Library, Play, PencilLine } from 'lucide-react'
+import { BadgeCheck, Check, Copy, Play, PencilLine } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -61,7 +61,7 @@ function AccountCard({ user }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-display text-xl">Your account</CardTitle>
+        <CardTitle className="font-display text-h3">Your account</CardTitle>
       </CardHeader>
       <CardContent>
         <dl className="divide-y">
@@ -92,7 +92,7 @@ export default function Dashboard() {
     <div className="space-y-10">
       <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-3xl font-semibold sm:text-5xl">
+          <h1 className="text-h1 font-semibold">
             {greeting()}, <span className="break-all">{localPart(user.email)}</span> 👋
           </h1>
           <p className="mt-2 text-muted-foreground">
@@ -101,7 +101,7 @@ export default function Dashboard() {
             {status === 'ready' && (cards.length ? 'Here is where your desk stands today.' : 'Your desk is ready for its first card.')}
           </p>
         </div>
-        <Button asChild size="lg" className="h-14 px-8 text-base">
+        <Button asChild size="lg" className="h-14 px-8">
           <Link to="/notes?tab=study">
             <Play /> Start studying
           </Link>
@@ -114,12 +114,12 @@ export default function Dashboard() {
       {status !== 'error' && (
         <section aria-label="Summary" className="grid grid-cols-2 gap-4 sm:grid-cols-3 max-sm:*:last:col-span-2">
           {loading ? (
-            Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-[6.5rem] rounded-xl" />)
+            Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-[5.75rem] rounded-xl" />)
           ) : (
             <>
-              <SummaryCard label="Total cards" value={cards.length} icon={Library} />
-              <SummaryCard label="Decks" value={decks.length} icon={Layers} />
-              <SummaryCard label="Added this week" value={addedThisWeek} icon={CalendarPlus} />
+              <SummaryCard label="Total cards" value={cards.length} />
+              <SummaryCard label="Decks" value={decks.length} />
+              <SummaryCard label="Added this week" value={addedThisWeek} />
             </>
           )}
         </section>
@@ -127,14 +127,14 @@ export default function Dashboard() {
 
       {status === 'error' ? null : loading ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-40 rounded-xl" />)}
+          {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-40 rounded-paper" />)}
         </div>
       ) : cards.length === 0 ? (
         <EmptyState
           title="Your desk is empty."
           description="Write your first card. A question on the front, the answer on the back."
           action={
-            <Button asChild size="lg" className="text-sm">
+            <Button asChild size="lg">
               <Link to="/notes?tab=manage">
                 <PencilLine /> Write your first card
               </Link>
@@ -144,7 +144,7 @@ export default function Dashboard() {
       ) : (
         <>
           <section aria-labelledby="decks-title">
-            <h2 id="decks-title" className="mb-4 text-2xl font-semibold">Your decks</h2>
+            <h2 id="decks-title" className="mb-4 text-h2 font-semibold">Your decks</h2>
             <div className="grid grid-cols-1 gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
               {decks.map((d, i) => (
                 <motion.div key={d.name} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 8) * 0.05 }}>
@@ -155,11 +155,13 @@ export default function Dashboard() {
           </section>
 
           <section aria-labelledby="recent-title">
-            <h2 id="recent-title" className="mb-4 text-2xl font-semibold">Recently added</h2>
+            <h2 id="recent-title" className="mb-4 text-h2 font-semibold">Recently added</h2>
             <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
               {recent.map((c) => (
-                <li key={c.id} className="index-card index-card--pad flex min-h-24 items-center p-4 pr-4 [--margin-x:1.5rem]">
-                  <p className="line-clamp-3 min-w-0 font-display wrap-anywhere text-lg leading-snug">{c.title}</p>
+                <li key={c.id} className="index-card flex [--margin-x:1.5rem]">
+                  <div className="ruled index-card--pad min-h-28 min-w-0 flex-1 pr-4 pb-3">
+                    <p className="line-clamp-3 font-display text-lg leading-(--line) wrap-anywhere">{c.title}</p>
+                  </div>
                 </li>
               ))}
             </ul>

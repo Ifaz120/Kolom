@@ -12,19 +12,19 @@ function messageFor(ratio) {
 export default function ResultSummary({ total, knownCount, missedCards, onRetryMissed, onStudyAgain, onChooseDeck }) {
   const ratio = total ? knownCount / total : 0
   return (
-    <div className="index-card index-card--pad mx-auto flex max-w-xl flex-col items-center gap-6 p-6 pr-6 text-center sm:p-8 sm:[--pad:1.75rem]">
+    <div className="surface mx-auto flex max-w-xl flex-col items-center gap-6 p-5 text-center sm:p-8">
       <ScoreRing known={knownCount} total={total} />
       <div>
-        <h2 tabIndex={-1} className="text-2xl font-semibold outline-none">Session complete</h2>
+        <h2 tabIndex={-1} className="text-h2 font-semibold outline-none">Session complete</h2>
         <p className="mt-1 text-muted-foreground">{messageFor(ratio)}</p>
       </div>
 
       {missedCards.length > 0 && (
         <div className="w-full text-left">
-          <h3 className="mb-2 text-lg font-semibold text-margin">To review ({missedCards.length})</h3>
-          <ul className="space-y-2">
+          <h3 className="mb-2 text-h3 font-semibold text-margin">To review ({missedCards.length})</h3>
+          <ul className="divide-y border-y">
             {missedCards.map((c) => (
-              <li key={c.id} className="rounded-lg border bg-card/70 px-3 py-2 text-sm wrap-anywhere">
+              <li key={c.id} className="py-2.5 wrap-anywhere">
                 {c.title}
               </li>
             ))}
@@ -34,16 +34,16 @@ export default function ResultSummary({ total, knownCount, missedCards, onRetryM
 
       <div className="flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
         {missedCards.length > 0 && (
-          <Button size="lg" className="h-12 text-sm" onClick={onRetryMissed}>
+          <Button size="lg" onClick={onRetryMissed}>
             <Repeat /> Retry missed cards
           </Button>
         )}
         {onStudyAgain && (
-          <Button size="lg" variant="outline" className="h-12 text-sm" onClick={onStudyAgain}>
+          <Button size="lg" variant="outline" onClick={onStudyAgain}>
             <RefreshCw /> Study again
           </Button>
         )}
-        <Button size="lg" variant="ghost" className="h-12 text-sm" onClick={onChooseDeck}>
+        <Button size="lg" variant="ghost" onClick={onChooseDeck}>
           Choose a deck
         </Button>
       </div>

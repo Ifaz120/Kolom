@@ -16,15 +16,15 @@ export default function UserMenu({ email, onSignOut, disabled }) {
         <button
           type="button"
           aria-label="Account menu"
-          className="flex size-10 items-center justify-center rounded-full bg-primary font-display text-lg font-semibold text-primary-foreground shadow-paper outline-offset-2 transition-transform active:scale-95"
+          className="flex size-10 pointer-coarse:size-11 items-center justify-center rounded-full bg-primary font-display text-lg font-semibold text-primary-foreground outline-offset-2 transition-[scale,background-color] duration-150 ease-out hover:bg-primary/88 active:scale-95 motion-reduce:active:scale-100"
         >
           {initial}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel className="max-w-64">
-          <span className="block text-xs text-muted-foreground">Signed in as</span>
-          <span className="block truncate font-medium">{email}</span>
+          <span className="block text-sm text-muted-foreground">Signed in as</span>
+          <span className="block truncate font-medium" title={email}>{email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onSelect={onSignOut} disabled={disabled}>

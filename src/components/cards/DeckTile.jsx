@@ -7,11 +7,11 @@ export default function DeckTile({ name, count }) {
   const q = encodeURIComponent(name)
   return (
     <div className="relative pb-3 pr-2">
-      <span className="absolute inset-0 translate-x-2 translate-y-2.5 rotate-[1.5deg] rounded-xl border bg-card/80" aria-hidden="true" />
-      <span className="absolute inset-0 translate-x-1 translate-y-1.5 -rotate-[1deg] rounded-xl border bg-card/90" aria-hidden="true" />
+      <span className="absolute inset-0 translate-x-2 translate-y-2.5 rotate-[1.5deg] rounded-paper border bg-paper shadow-paper" aria-hidden="true" />
+      <span className="absolute inset-0 translate-x-1 translate-y-1.5 -rotate-[1deg] rounded-paper border bg-paper" aria-hidden="true" />
       <div className="index-card index-card--pad hover-lift relative flex h-full flex-col gap-4 p-5 [--margin-x:1.5rem]">
         <div className="min-w-0">
-          <h3 className="truncate font-display text-xl font-semibold" title={name}>{name}</h3>
+          <h3 className="truncate font-display text-h3 font-semibold" title={name}>{name}</h3>
           <p className="text-sm text-muted-foreground">
             {count} {count === 1 ? 'card' : 'cards'}
           </p>

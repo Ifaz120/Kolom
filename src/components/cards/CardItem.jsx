@@ -27,30 +27,30 @@ export default function CardItem({ card, onEdit, onDelete, isEditing = false, di
   return (
     <article
       className={cn(
-        'index-card index-card--pad hover-lift flex h-full flex-col gap-3 p-5 pr-4',
+        'index-card hover-lift flex h-full flex-col',
         isEditing && 'ring-2 ring-primary',
       )}
     >
-      <h3 className="wrap-anywhere font-display text-xl leading-snug font-semibold sm:text-[1.35rem]">{card.title}</h3>
-      <div>
+      <div className="ruled index-card--pad flex-1 pr-4 pb-2">
+        <h3 className="wrap-anywhere font-display text-h3 leading-(--line) font-semibold">{card.title}</h3>
         <p ref={answerRef} className={cn('whitespace-pre-wrap wrap-anywhere text-muted-foreground', !expanded && 'line-clamp-2')}>{card.content}</p>
         {(overflows || expanded) && (
           <button
             type="button"
             onClick={() => setExpanded((e) => !e)}
             aria-expanded={expanded}
-            className="mt-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+            className="hit-area font-medium text-primary underline-offset-4 hover:underline"
           >
             {expanded ? 'Hide answer' : 'Show answer'}
           </button>
         )}
       </div>
-      <div className="mt-auto flex items-center justify-between gap-2 pt-1">
+      <div className="index-card--pad flex items-center justify-between gap-2 py-2 pr-2">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <Badge variant="secondary" className="max-w-[min(9rem,100%)] shrink" title={card.deck}>
             <span className="truncate">{card.deck}</span>
           </Badge>
-          <span className="shrink-0 text-xs text-muted-foreground">{formatDate(card.createdAt)}</span>
+          <span className="shrink-0 text-sm text-muted-foreground">{formatDate(card.createdAt)}</span>
         </div>
         <div className="flex shrink-0">
           <IconAction label="Edit card" onClick={() => onEdit(card)} disabled={disabled}>
