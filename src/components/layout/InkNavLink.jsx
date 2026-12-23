@@ -21,8 +21,9 @@ export default function InkNavLink({ to, end, children, onClick, className, layo
       {({ isActive }) => (
         <>
           {children}
+          {/* layoutDependency: glide only to another link, not when the links around this one change. */}
           {isActive && (
-            <motion.span layoutId={layoutId} transition={settle} className="pointer-events-none absolute inset-x-2 bottom-0 h-2 text-margin" aria-hidden="true">
+            <motion.span layoutId={layoutId} layoutDependency={to} transition={settle} className="pointer-events-none absolute inset-x-2 bottom-0 h-2 text-margin" aria-hidden="true">
               <svg viewBox="0 0 100 8" preserveAspectRatio="none" className="size-full overflow-visible">
                 <motion.path
                   d="M1 5.500C14 1.500 24 7 38 4S62 2 74 5s17-2 25-1.500"

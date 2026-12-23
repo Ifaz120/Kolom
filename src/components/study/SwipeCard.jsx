@@ -2,23 +2,12 @@ import { useEffect, useRef } from 'react'
 import { motion, useDragControls, useIsPresent, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import { Check, RotateCcw } from 'lucide-react'
 import Flashcard from '@/components/study/Flashcard'
+import Stamp from '@/components/study/Stamp'
 import { settle, throwOut } from '@/lib/motion'
 import { COMMIT_AT, swipeResult } from '@/lib/swipe'
 import { cn } from '@/lib/utils'
 
 const STAY = { left: 0, right: 0 } // with dragElastic: gives a little, then pulls back
-
-function Stamp({ opacity, className, children }) {
-  return (
-    <motion.p
-      aria-hidden="true"
-      style={{ opacity }}
-      className={cn('pointer-events-none absolute top-14 z-10 flex items-center gap-2 rounded-lg border-2 border-current bg-paper px-3 py-1.5 text-lg font-semibold [&_svg]:size-5', className)}
-    >
-      {children}
-    </motion.p>
-  )
-}
 
 // The card on top of the pile. On touch it follows the finger once it is flipped: right for "Got
 // it", left for "Review again". Buttons and keys send it out along the same path.
@@ -92,10 +81,10 @@ export default function SwipeCard({ card, isFlipped, onFlip, onKnown, onReview }
       <Flashcard card={card} isFlipped={isFlipped} onFlip={onFlip} />
       {isFlipped && (
         <>
-          <Stamp opacity={knownStamp} className="left-14 -rotate-6 text-success sm:left-20">
+          <Stamp style={{ opacity: knownStamp }} className="left-14 -rotate-6 text-success sm:left-20">
             <Check /> Got it
           </Stamp>
-          <Stamp opacity={reviewStamp} className="right-5 rotate-6 text-margin sm:right-10">
+          <Stamp style={{ opacity: reviewStamp }} className="right-5 rotate-6 text-margin sm:right-10">
             <RotateCcw /> Review again
           </Stamp>
         </>

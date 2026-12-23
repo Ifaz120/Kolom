@@ -62,6 +62,7 @@
   --shadow-float: var(--elev-float);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   /* Type scale. Add new names to the tailwind-merge config in lib/utils.js. */
@@ -101,6 +102,8 @@
   --hairline: #d8cdb6;
   --warning: #fbe7bd;
   --warning-foreground: #693d05;
+  --ink-pool: #1e3a8a; /* a solid block of ink */
+  --on-ink-pool: #fffdf7;
 
   --rule: rgb(30 58 138 / 0.16);
   --rule-margin: rgb(168 56 15 / 0.55);
@@ -133,6 +136,8 @@
   --hairline: #343a4d;
   --warning: #38290f;
   --warning-foreground: #f3d28a;
+  --ink-pool: #1c2857;
+  --on-ink-pool: #f0eadc;
 
   --rule: rgb(163 182 255 / 0.16);
   --rule-margin: rgb(244 154 115 / 0.55);
@@ -273,6 +278,19 @@
   ) 0 var(--ruled-top, 1rem) / 100% 100% no-repeat;
 }
 
+/* For paper cut with clip-path, which cuts off the paper's own shadow. */
+.torn-shadow { filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.12)) drop-shadow(0 8px 10px rgb(0 0 0 / 0.16)); }
+
+/* Ink pool: one solid block of blue ink, deep in both themes. The main button inside turns to paper. */
+.ink-pool {
+  --primary: var(--on-ink-pool);
+  --primary-foreground: var(--ink-pool);
+  --ring: var(--on-ink-pool);
+  background-color: var(--ink-pool);
+  color: var(--on-ink-pool);
+  border-radius: var(--radius-xl);
+}
+
 /* ---------- Motion ---------- */
 
 .hover-lift { transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out); }
@@ -293,6 +311,9 @@
 .flip-inner { transition: transform 0.6s cubic-bezier(0.34, 1.2, 0.5, 1); transform-style: preserve-3d; }
 .flip-card[data-flipped="true"] .flip-inner { transform: rotateY(180deg); }
 
+/* Once the headline is underlined, the card turns a little and falls back, to show that it can. */
+.peek { transform-style: preserve-3d; animation: peek 0.9s 1.35s var(--ease-in-out) both; }
+
 /* Text that continues below fades out instead of being sliced */
 .fade-bottom { mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent); }
 .fade-left, .fade-right {
@@ -312,6 +333,7 @@
 .index-card--pad { padding-left: calc(var(--margin-x, 2.25rem) + var(--pad, 1rem)); }
 
 @keyframes appear { from { opacity: 0; } }
+@keyframes peek { 45% { transform: rotateY(-24deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -332,6 +354,7 @@
     --tw-exit-translate-y: 0 !important;
   }
   .flip-inner { transition: none; }
+  .peek { animation: none; }
   .hover-lift, .hover-lift:hover { transform: none; transition: none; }
   .flip-card, .flip-card:hover { translate: none; rotate: -2deg; transition: none; }
 }

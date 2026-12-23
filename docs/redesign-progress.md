@@ -1,20 +1,32 @@
 # Kolom redesign progress
 
-**Status: Phases 0 to 4 done. Next: Phase 5 (landing page and 404).**
+**Status: Phases 0 to 5 done. Next: Phase 6 (final check).**
 
 New session: read `kolom_redesign_prompt.md`, then `docs/redesign-plan.md`, then this file. Work on one phase, update this file, stop. Never run git write commands. Bug numbers refer to the plan.
 
-## Handoff notes (end of Phase 4)
+## Handoff notes (end of Phase 5)
 
-- **Git:** Phase 4 is not committed. The owner commits by hand.
+- **Git:** Phase 5 is not committed. The owner commits by hand.
+- **Landing page:** hero, `CardStory` (one card written, filed, studied), two promises, then the "Why Kolom" ink panel. The numbered columns and icon grid are gone. The main button is `MainAction` in `Home.jsx`, in the hero and again in the panel.
+- **Hero order:** the page fades in, the nib underlines "for the exam." (`InkStroke`, 0.3s delay), then the card turns 24 degrees and falls back once (`.peek`, 1.35s delay) to show that it flips. `.peek` is on its own layer around `.flip-inner`, so a click during it still flips cleanly. Any click cancels it. If the ink timing changes, change the `.peek` delay too.
+- **`CardStory` pictures are hidden from screen readers,** because the captions say the same. The filing and stamp movements play once, when seen. "Operating Systems, 12 cards" is sample content, not a statistic.
+- **Shared parts moved out:** `RestingPen` (from `AuthLayout`; `className` sets its length) and `Stamp` (from `SwipeCard`).
+- **New in `index.css`:** `--ink-pool`, `--on-ink-pool` and `.ink-pool`, a solid block of deep ink. It redefines `--primary` inside, so the main button turns to paper. `.torn-shadow` is for paper cut with `clip-path`.
+- **404:** a ruled sheet torn in two along one shared line (`TEAR` in `NotFound.jsx`). Signed out it offers Home and Sign in; signed in, Dashboard and Home. `TornPageIllustration` is now used only by `ErrorBoundary`.
+- **Navbar underline:** it used to slide in from beside "Login" on every load, because the links change once sign-in state is known. `layoutDependency` in `InkNavLink` stops that; it still glides between pages.
+- **Removed:** `ui/card.jsx`.
+- **JavaScript, gzipped:** first load 384.0 kB (381.2 after Phase 4). All files 422.0 kB (419.5).
+
+## Handoff notes from Phase 4, still true
+
 - **Dashboard:** greeting and "Study all N cards" first, then decks, then one line of numbers and the five newest questions. From 768px the card beside the greeting shows the oldest question, because there is no saved study progress to pick from.
 - **Greeting:** `nameOf(user)` in `lib/utils.js` uses the display name, else a name found in the email, else nothing (student IDs such as `c253091`). It replaced `localPart`.
 - **Account details:** `AccountDialog`, opened from the user menu and the mobile menu. `Navbar` holds its state and returns focus to the button that opened the menu. New `ui/dialog.jsx` (Radix Dialog, already installed).
 - **Auth:** `AuthLayout` (paper panel, slim strip on phones) > `AuthCard` > `Field` / `PasswordField`. Field errors sit under their field and focus goes to the first one; Firebase errors stay in the alert at the top. Rules are in `validateAccount` (`lib/validators.js`, tested). Inputs are `readOnly` while busy, not disabled, so focus is kept.
 - **Forgot password** is a view inside the sign-in card, with no route of its own. It gives the same answer for an unknown email. It works for any email (owner's decision, not `.ac.bd` only).
 - **The auth card is aligned to the top,** not centred, so an error does not move the form.
-- **The resting pen** on the auth panel is a still drawing. The `InkStroke` animation is still only in the result screen and, in Phase 5, the hero.
-- **Removed:** `AuthSidePanel`, `SummaryCard`, `NibIllustration`. `ui/card.jsx` is now used only by `Home`, so delete it if Phase 5 stops using it.
+- **The resting pen** on the auth panel is a still drawing. The `InkStroke` animation is only in the hero and the result screen.
+- **Removed:** `AuthSidePanel`, `SummaryCard`, `NibIllustration`.
 - **Never tested for real:** the reset email itself (the mock only records the call).
 - **JavaScript, gzipped:** first load 381.2 kB (381.3 after Phase 3). All files 419.5 kB (418.6).
 
@@ -108,9 +120,9 @@ New session: read `kolom_redesign_prompt.md`, then `docs/redesign-plan.md`, then
 
 ## Phase 5: Landing page and 404
 
-- [ ] Hero with ink stroke
-- [ ] Write, file, study strip
-- [ ] 404
+- [x] Hero with ink stroke
+- [x] Write, file, study strip
+- [x] 404
 
 ## Phase 6: Final check
 
@@ -142,6 +154,8 @@ REAL_FIREBASE=1 node $V --config $H/vite.config.mjs   # :5191, real SDK with emp
 | `suite.sh phase1` | 38 checks, every Phase 1 bug, about 35 seconds. Needs :5192 and :5191. `suite.sh phase1 R3` runs matching checks, `V=1` prints details. Run after every phase. |
 | `suite.sh phase3` | 30 checks, about 25 seconds: real touch swipes, focus mode, Back, pause, results, both form layouts, toolbar, worst-case data at 6 widths. Needs :5192. Run after every phase. |
 | `suite.sh phase4` | 23 checks, about 15 seconds: greeting, order, deck links, account dialog, field errors and focus, password reset, worst-case data at 6 widths. Needs :5192. Run after every phase. |
+| `suite.sh phase5` | 16 checks, about 10 seconds: ink stroke, card hint and flipping, reduced motion, buttons per account, layout shift, wraps and overflow at 6 widths, 404. Needs :5192. Run after every phase. |
+| `look5.mjs`, `frames5.mjs`, `nav5.mjs` | Screenshots of the landing page and 404 (`node look5.mjs home,flipped,homeIn,404,404In 375,1280 light,dark`); the hero as a strip of frames; where the navbar underline is over time. |
 | `look4.mjs` | Screenshots of the dashboard, auth and account dialog: `node look4.mjs dash,auth,account 375,1280 light,dark`. |
 | `look3.mjs` | Screenshots of My Cards and study: `node look3.mjs manage,study,result 375,1280 light,dark`. `OUT` names the sheet, `W` sets the thumbnail width. |
 | `suite.sh phase2` | 105 checks, about 25 seconds: contrast of all painted text and field borders, 44px touch areas, text on the lines, Bangla font, error screens, lazy pages. Needs :5192. Run after every phase. |

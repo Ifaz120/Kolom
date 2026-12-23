@@ -1,123 +1,78 @@
 import { Link } from 'react-router-dom'
-import { motion } from 'motion/react'
-import { BookOpen, Layers, Lock, PencilLine, ShieldCheck, Smartphone } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import HeroCardStack from '@/components/common/HeroCardStack'
+import InkStroke from '@/components/common/InkStroke'
+import CardStory from '@/components/home/CardStory'
 import { useAuth } from '@/context/AuthContext'
 import { usePageTitle } from '@/lib/usePageTitle'
 
-const STEPS = [
-  { icon: PencilLine, title: 'Write cards', text: 'Put a question on the front and the answer on the back, in your own words.' },
-  { icon: Layers, title: 'Organise into decks', text: 'Keep each subject in its own deck: CSE-2340, DSA, Viva Prep.' },
-  { icon: BookOpen, title: 'Flip and study', text: 'Flip through a deck, mark what you knew, and retry what you missed.' },
+const PROMISES = [
+  { title: 'Only you can read your cards.', text: 'Every card is tied to your account. No other student can open it.' },
+  { title: 'Any email will do.', text: 'Use your university address or a personal one. You confirm it once, then your desk opens.' },
 ]
 
-const FEATURES = [
-  { icon: ShieldCheck, title: 'Verified accounts', text: 'Sign up with any email. You confirm it once, before your desk opens.' },
-  { icon: Lock, title: 'Private by design', text: 'Security rules tie every card to its owner. Nobody else can open your desk.' },
-  { icon: BookOpen, title: 'Study mode with flip cards', text: 'Full-screen cards, keyboard shortcuts, and a second pass on the ones you missed.' },
-  { icon: Smartphone, title: 'Works on any device', text: 'Revise on a laptop in the library or a phone on the bus. Light and dark themes included.' },
-]
+// The one main button. Its space is kept while we find out who is here, so nothing jumps.
+function MainAction({ user, loading }) {
+  if (loading) return <div className="h-12" aria-hidden="true" />
+  return (
+    <Button asChild size="lg">
+      <Link to={user ? '/dashboard' : '/register'}>{user ? 'Open your desk' : 'Start writing cards'}</Link>
+    </Button>
+  )
+}
 
 export default function Home() {
   const { user, loading } = useAuth()
   usePageTitle()
   return (
     <div className="space-y-section">
-      {/* Hero */}
-      <section className="relative grid items-center gap-12 pt-4 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8">
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
-          className="relative"
-        >
+      {/* The page itself fades in. After that only the ink moves, and then the card, once. */}
+      <section className="grid grid-cols-1 items-center gap-14 pt-2 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
+        <div>
           <h1 className="text-display font-semibold">
-            Write it once. Remember it for the exam.
+            Write it once. Remember&nbsp;it{' '}
+            <span className="relative inline-block whitespace-nowrap">
+              for the exam.
+              <InkStroke delay={0.3} className="absolute top-full left-0 -mt-[0.06em] w-full" />
+            </span>
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-muted-foreground sm:text-xl">
+          <p className="mt-12 max-w-xl text-lg text-muted-foreground sm:mt-16 sm:text-xl">
             Kolom is a private flashcard desk for university students. Sign in with any email.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            {loading ? (
-              <div className="h-12" aria-hidden="true" />
-            ) : user ? (
-              <Button asChild size="lg">
-                <Link to="/dashboard">Open your desk</Link>
+          <div className="mt-8 flex flex-wrap items-center gap-2">
+            <MainAction user={user} loading={loading} />
+            {!user && !loading && (
+              <Button asChild size="lg" variant="ghost" className="px-4 sm:px-6">
+                <Link to="/login">Sign in</Link>
               </Button>
-            ) : (
-              <>
-                <Button asChild size="lg">
-                  <Link to="/register">Start writing cards</Link>
-                </Button>
-                <Button asChild size="lg" variant="outline">
-                  <Link to="/login">Sign in</Link>
-                </Button>
-              </>
             )}
           </div>
-        </motion.div>
-        <motion.div
-          initial={{ opacity: 0, y: 18, rotate: 2 }}
-          animate={{ opacity: 1, y: 0, rotate: 0 }}
-          transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
-          className="relative px-6 pb-6 sm:px-4"
-        >
+        </div>
+        <div className="pr-7 pb-6 pl-1 sm:px-4">
           <HeroCardStack />
-          <p lang="bn" className="mt-10 text-center font-bangla text-6xl leading-none font-medium text-margin sm:text-7xl" aria-label="Kolom, Bangla for pen">
-            কলম
-          </p>
-        </motion.div>
-      </section>
-
-      {/* How it works */}
-      <section aria-labelledby="how-title">
-        <h2 id="how-title" className="text-h1 font-semibold">How it works</h2>
-        <ol className="mt-8 grid gap-8 md:grid-cols-3">
-          {STEPS.map(({ icon: Icon, title, text }, i) => (
-            <li key={title} className="relative border-t-2 border-foreground/80 pt-5">
-              <span className="font-display text-5xl font-semibold text-margin/80" aria-hidden="true">{i + 1}</span>
-              <h3 className="mt-2 flex items-center gap-2 text-h3 font-semibold">
-                <Icon className="size-5 text-primary" aria-hidden="true" /> {title}
-              </h3>
-              <p className="mt-2 text-muted-foreground">{text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* Features */}
-      <section aria-labelledby="features-title">
-        <h2 id="features-title" className="text-h1 font-semibold">Made for the way you actually revise</h2>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2">
-          {FEATURES.map(({ icon: Icon, title, text }) => (
-            <Card key={title} className="gap-3 py-6">
-              <CardContent className="flex gap-4">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="text-h3 font-semibold">{title}</h3>
-                  <p className="mt-1 text-muted-foreground">{text}</p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
         </div>
       </section>
 
-      {/* Why Kolom */}
-      <section aria-labelledby="why-title" className="overflow-hidden rounded-2xl bg-primary px-6 py-10 text-primary-foreground sm:px-12 sm:py-14">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-12">
-          <p lang="bn" className="font-bangla text-7xl font-medium sm:text-8xl" aria-hidden="true">কলম</p>
-          <div>
-            <h2 id="why-title" className="text-h2 font-semibold">Why “Kolom”?</h2>
-            <p className="mt-3 max-w-xl text-lg opacity-90">
-              Kolom means “pen” in Bangla. Before apps, we wrote our revision notes with a kolom, and the writing is
-              what made them stick. This is that desk, kept on a screen.
-            </p>
+      <CardStory />
+
+      <section aria-label="Your account" className="grid gap-10 md:grid-cols-2 md:gap-12">
+        {PROMISES.map(({ title, text }) => (
+          <div key={title} className="border-t border-foreground/25 pt-6">
+            <h2 className="text-h2 font-semibold">{title}</h2>
+            <p className="mt-2 max-w-md text-lg text-muted-foreground">{text}</p>
           </div>
+        ))}
+      </section>
+
+      <section aria-labelledby="why-title" className="ink-pool grid gap-8 px-6 py-10 sm:px-12 sm:py-16 md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:gap-16">
+        <p lang="bn" className="font-bangla text-8xl leading-tight font-medium sm:text-9xl" aria-hidden="true">কলম</p>
+        <div>
+          <h2 id="why-title" className="text-h2 font-semibold">Why “Kolom”?</h2>
+          <p className="mt-3 mb-7 max-w-xl text-lg">
+            Kolom means “pen” in Bangla. Before apps, we wrote our revision notes with a kolom, and the writing is
+            what made them stick. This is that desk, kept on a screen.
+          </p>
+          <MainAction user={user} loading={loading} />
         </div>
       </section>
     </div>
