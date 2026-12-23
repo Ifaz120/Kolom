@@ -2,10 +2,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isInstitutional() {
+    function isVerified() {
       return request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.email.lower().matches('^[^@]+@([a-z0-9-]+[.])*ac[.]bd$');
+        && request.auth.token.email_verified == true;
     }
 
     function validCard(data) {
@@ -17,15 +16,15 @@ service cloud.firestore {
     }
 
     match /notes/{noteId} {
-      allow read, delete: if isInstitutional()
+      allow read, delete: if isVerified()
         && resource.data.userId == request.auth.uid;
 
-      allow create: if isInstitutional()
+      allow create: if isVerified()
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.createdAt == request.time
         && validCard(request.resource.data);
 
-      allow update: if isInstitutional()
+      allow update: if isVerified()
         && resource.data.userId == request.auth.uid
         && request.resource.data.userId == resource.data.userId
         && request.resource.data.createdAt == resource.data.createdAt

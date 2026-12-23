@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
-// A stack of index cards. The top card flips (hover, focus or tap) to reveal the answer.
+// A stack of index cards. A click, tap or key press flips the top one; a mouse only lifts it.
+// (Hover and focus used to flip it too, and undid the click that followed.)
 export default function HeroCardStack() {
   const [flipped, setFlipped] = useState(false)
   const face = 'index-card index-card--pad absolute inset-0 flex flex-col justify-between p-6 [--margin-x:2rem] backface-hidden'
@@ -11,20 +12,14 @@ export default function HeroCardStack() {
       <button
         type="button"
         data-flipped={flipped}
-        aria-pressed={flipped}
-        aria-label="Sample flashcard. Press to flip between question and answer"
-        onMouseEnter={() => setFlipped(true)}
-        onMouseLeave={() => setFlipped(false)}
-        onFocus={() => setFlipped(true)}
-        onBlur={() => setFlipped(false)}
         onClick={() => setFlipped((f) => !f)}
-        className="flip-card perspective absolute inset-0 -rotate-[2deg] cursor-pointer rounded-xl text-left outline-offset-4"
+        className="flip-card perspective absolute inset-0 cursor-pointer rounded-xl text-left outline-offset-4"
       >
         <span className="flip-inner absolute inset-0 block">
-          <span className={face}>
+          <span className={face} aria-hidden={flipped}>
             <span className="block text-sm text-muted-foreground">CSE-2340 · Question</span>
             <span className="block font-display text-2xl leading-snug sm:text-[1.7rem]">Why does a hash table give O(1) lookups on average?</span>
-            <span className="block text-sm text-muted-foreground">Hover or tap to reveal</span>
+            <span className="block text-sm text-muted-foreground">Click or tap to see the answer</span>
           </span>
           <span className={`${face} border-primary/40`} style={{ transform: 'rotateY(180deg)' }} aria-hidden={!flipped}>
             <span className="block text-sm text-muted-foreground">Answer</span>

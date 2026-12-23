@@ -33,9 +33,11 @@ if (missing.length > 0) {
   )
 }
 
-const app = initializeApp(firebaseConfig)
+// Firebase throws without a config, which would leave a blank page. main.jsx shows a setup
+// message instead of the app when anything is missing, so nothing uses these nulls.
+const app = missing.length > 0 ? null : initializeApp(firebaseConfig)
 
-export const auth = getAuth(app)
-export const db = getFirestore(app)
+export const auth = app && getAuth(app)
+export const db = app && getFirestore(app)
 export const googleProvider = new GoogleAuthProvider()
 googleProvider.setCustomParameters({ prompt: 'select_account' })

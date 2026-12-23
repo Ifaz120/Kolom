@@ -11,7 +11,7 @@ export default function StudySetup({ decks, totalCount, deck, shuffleOn, availab
   return (
     <div className="index-card index-card--pad mx-auto max-w-xl space-y-6 p-6 pr-6 sm:p-8 sm:[--pad:1.75rem]">
       <div>
-        <h2 className="text-2xl font-semibold">Ready when you are</h2>
+        <h2 tabIndex={-1} className="text-2xl font-semibold outline-none">Ready when you are</h2>
         <p className="mt-1 text-muted-foreground">Pick a deck. Flip each card, then say whether you knew it.</p>
       </div>
 

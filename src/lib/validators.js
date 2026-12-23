@@ -1,8 +1,5 @@
-// Institutional email: ac.bd or any subdomain of ac.bd (e.g. iiuc.ac.bd, ugrad.iiuc.ac.bd).
-const AC_BD_REGEX = /^[^\s@]+@([a-z0-9-]+\.)*ac\.bd$/
-
-export const domainHelp =
-  'Use your institutional email ending in .ac.bd (for example student@iiuc.ac.bd).'
+// Any email address can be used. This only catches typos: the verification email proves it is real.
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // A "note" is a flashcard: title = question, content = answer, deck = subject.
 export const TITLE_MAX = 200
@@ -11,9 +8,9 @@ export const DECK_MAX = 40
 export const DEFAULT_DECK = 'General'
 export const PASSWORD_MIN = 6
 
-export function isAcBd(email) {
+export function isEmail(email) {
   if (typeof email !== 'string') return false
-  return AC_BD_REGEX.test(email.trim().toLowerCase())
+  return EMAIL_REGEX.test(email.trim())
 }
 
 export function validateCard({ title, content, deck }) {

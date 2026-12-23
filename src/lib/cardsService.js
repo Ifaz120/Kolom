@@ -3,7 +3,7 @@ import {
   collection,
   deleteDoc,
   doc,
-  getDocs,
+  getDocsFromServer,
   query,
   serverTimestamp,
   updateDoc,
@@ -16,18 +16,39 @@ import { createdMillis } from '@/lib/utils'
 // Each Firestore "note" is a flashcard: title = question, content = answer, deck = subject.
 const NOTES = 'notes'
 
+// Problems we can explain to the student as they are. Anything else gets a general message.
+class CardError extends Error {}
+
+const OFFLINE = "You're offline. Nothing was changed. Check your connection and try again."
+
 export function friendlyFirestoreError(err) {
-  if (err?.code === 'permission-denied') {
-    return 'Permission denied. Sign in with your verified .ac.bd account, and make sure the latest Firestore rules are deployed.'
+  if (err instanceof CardError) return err.message
+  console.error('[cards]', err) // the technical detail, for developers
+  switch (err?.code) {
+    case 'permission-denied':
+    case 'unauthenticated':
+      return "Your account couldn't be confirmed. Sign out, sign in again, then try again."
+    case 'unavailable':
+    case 'deadline-exceeded':
+      return "Kolom can't reach your cards right now. Check your connection and try again."
+    case 'resource-exhausted':
+      return 'Kolom is very busy right now. Please try again later.'
+    default:
+      return 'Something went wrong. Please try again.'
   }
-  if (err?.code === 'unavailable') return 'Could not reach Firestore. Check your connection and try again.'
-  return err?.message || 'Something went wrong. Please try again.'
+}
+
+// Firestore queues a write made offline and waits for the server, which would lock the form
+// with no explanation. Stop before writing instead.
+function assertOnline() {
+  if (navigator.onLine === false) throw new CardError(OFFLINE)
 }
 
 export async function getUserCards(uid) {
   // Filtering on userId == uid is what satisfies the security rules (they check ownership
   // against resource.data.userId); sorting on the client avoids needing a composite index.
-  const snap = await getDocs(query(collection(db, NOTES), where('userId', '==', uid)))
+  // From the server, because plain getDocs answers "no cards" from an empty cache when offline.
+  const snap = await getDocsFromServer(query(collection(db, NOTES), where('userId', '==', uid)))
   return snap.docs
     .map((d) => {
       const data = d.data()
@@ -39,9 +60,10 @@ export async function getUserCards(uid) {
 
 export async function createCard({ title, content, deck }) {
   const problem = validateCard({ title, content, deck })
-  if (problem) throw new Error(problem)
+  if (problem) throw new CardError(problem)
+  assertOnline()
   const user = auth.currentUser
-  if (!user) throw new Error('You must be signed in to write a card.')
+  if (!user) throw new CardError('You must be signed in to write a card.')
   return addDoc(collection(db, NOTES), {
     title: title.trim(),
     content: content.trim(),
@@ -53,7 +75,8 @@ export async function createCard({ title, content, deck }) {
 
 export async function updateCard(id, { title, content, deck }) {
   const problem = validateCard({ title, content, deck })
-  if (problem) throw new Error(problem)
+  if (problem) throw new CardError(problem)
+  assertOnline()
   // Only title, content and deck change; userId and createdAt are never touched.
   // `deck` is always written, so updating an old note passes the rules (which require it).
   return updateDoc(doc(db, NOTES, id), {
@@ -64,5 +87,6 @@ export async function updateCard(id, { title, content, deck }) {
 }
 
 export async function deleteCard(id) {
+  assertOnline()
   return deleteDoc(doc(db, NOTES, id))
 }

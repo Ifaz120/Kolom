@@ -8,7 +8,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import GoogleSignInButton from '@/components/auth/GoogleSignInButton'
-import { PASSWORD_MIN, domainHelp, isAcBd } from '@/lib/validators'
+import { PASSWORD_MIN, isEmail } from '@/lib/validators'
+
+const EMAIL_HELP = 'Enter a full email address, for example you@gmail.com.'
 
 export default function AuthCard({
   mode, // "login" | "register"
@@ -29,16 +31,16 @@ export default function AuthCard({
   const [fieldError, setFieldError] = useState('')
   const [emailTouched, setEmailTouched] = useState(false)
 
-  const emailInvalid = email.trim() !== '' && !isAcBd(email)
+  const emailInvalid = email.trim() !== '' && !isEmail(email)
   const showEmailError = emailInvalid && emailTouched
   const anyBusy = busy || googleBusy
 
   function handleSubmit(e) {
     e.preventDefault()
     // Validate everything locally BEFORE any Firebase call.
-    if (!isAcBd(email)) {
+    if (!isEmail(email)) {
       setEmailTouched(true)
-      setFieldError(`Invalid email domain. ${domainHelp}`)
+      setFieldError(EMAIL_HELP)
       return
     }
     if (password.length < PASSWORD_MIN) {
@@ -53,6 +55,11 @@ export default function AuthCard({
     onSubmit({ email: email.trim().toLowerCase(), password })
   }
 
+  function handleGoogle() {
+    setFieldError('') // only the newest problem is shown
+    onGoogle()
+  }
+
   const shownError = fieldError || error
 
   return (
@@ -62,7 +69,7 @@ export default function AuthCard({
           {isRegister ? 'Start your desk' : 'Welcome back'}
         </CardTitle>
         <CardDescription className="text-base">
-          {isRegister ? 'Register with your institutional email.' : 'Sign in with your verified .ac.bd email.'}
+          {isRegister ? 'Register with any email address.' : 'Sign in to open your cards.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -103,13 +110,15 @@ export default function AuthCard({
               onChange={(e) => setEmail(e.target.value)}
               onBlur={() => setEmailTouched(true)}
               aria-invalid={showEmailError}
-              aria-describedby="email-help"
-              placeholder="you@iiuc.ac.bd"
+              aria-describedby={showEmailError || isRegister ? 'email-help' : undefined}
+              placeholder="you@example.com"
               disabled={anyBusy}
             />
-            <p id="email-help" className={`text-sm ${showEmailError ? 'font-medium text-destructive' : 'text-muted-foreground'}`}>
-              {domainHelp}
-            </p>
+            {(showEmailError || isRegister) && (
+              <p id="email-help" className={`text-sm ${showEmailError ? 'font-medium text-destructive' : 'text-muted-foreground'}`}>
+                {showEmailError ? EMAIL_HELP : "We'll send a verification link to this address."}
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -162,7 +171,7 @@ export default function AuthCard({
           <Separator className="flex-1" />
         </div>
 
-        <GoogleSignInButton onClick={onGoogle} busy={googleBusy} disabled={busy} />
+        <GoogleSignInButton onClick={handleGoogle} busy={googleBusy} disabled={busy} />
 
         <p className="text-center text-sm text-muted-foreground">
           {isRegister ? (

@@ -57,3 +57,8 @@ export function greeting(date = new Date()) {
 export function localPart(email = '') {
   return email.split('@')[0] || 'there'
 }
+
+// Smooth scrolling is motion too: jump instead when the student asked for less of it.
+export function scrollBehavior() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+}

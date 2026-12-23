@@ -1,21 +1,29 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { getUserCards, friendlyFirestoreError } from '@/lib/cardsService'
 
 // The `loadNotes` pattern: fetch once on mount, and again after every mutation.
+// status: 'loading' | 'error' (nothing to show) | 'ready'. When a refresh fails the status stays
+// 'ready' with the cards already loaded, and `error` says they may be out of date.
 export function useCards(uid) {
   const [cards, setCards] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
+  const latest = useRef(0)
 
   const loadNotes = useCallback(async () => {
     if (!uid) return
-    setError('')
+    const request = ++latest.current
+    setStatus((s) => (s === 'ready' ? s : 'loading'))
     try {
-      setCards(await getUserCards(uid))
+      const loaded = await getUserCards(uid)
+      if (request !== latest.current) return // a newer load has taken over
+      setCards(loaded)
+      setError('')
+      setStatus('ready')
     } catch (err) {
+      if (request !== latest.current) return
       setError(friendlyFirestoreError(err))
-    } finally {
-      setLoading(false)
+      setStatus((s) => (s === 'ready' ? s : 'error'))
     }
   }, [uid])
 
@@ -24,5 +32,5 @@ export function useCards(uid) {
     loadNotes()
   }, [loadNotes])
 
-  return { cards, loading, error, loadNotes }
+  return { cards, status, error, loadNotes }
 }

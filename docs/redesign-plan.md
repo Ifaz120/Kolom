@@ -62,6 +62,8 @@ All 8 are real.
 | N14 | Login quotes change every 6.5s with no way to pause | Code | One quote, no rotation | 4 |
 | N15 | No error boundary, so any render error or failed lazy load gives a blank page | Code | Add one before lazy loading | 2 |
 | N16 | "Verification sent" notice may reappear after refreshing `/login` | Code, not tested | Clear the history state after reading it | 1 |
+| N17 | "Delete card" in the confirm dialog is blue, not red, because the default button colour wins | Browser, found in Phase 1 | Use the `destructive` variant | 1 |
+| N18 | Picking "New deck…" puts focus back on the menu instead of the name field | Browser, found in Phase 1 | Send focus to the name field when the menu closes | 1 |
 
 No console errors on dashboard, My Cards or study setup with normal data.
 
@@ -139,7 +141,7 @@ With reduced motion, slides, springs and flips become a 150ms cross-fade, and in
 
 ## 4. Layout per page
 
-**Landing.** Headline with the ink stroke, one main button and a quiet "Sign in" link, beside a large flippable card. Then one continuous strip showing a single card being written, filed into a deck and studied, built from the real components. Then two short statements (.ac.bd only; only you can read your cards), and the "Why Kolom" note. The icon grid and the numbered columns go.
+**Landing.** Headline with the ink stroke, one main button and a quiet "Sign in" link, beside a large flippable card. Then one continuous strip showing a single card being written, filed into a deck and studied, built from the real components. Then two short statements (any verified email; only you can read your cards), and the "Why Kolom" note. The icon grid and the numbered columns go.
 
 **Login and Register.** The panel becomes one large sheet: কলম, the nib and one quote. Mobile gets a slim version above the form. The form sits on a quiet surface, with errors beside fields and focus on the first invalid one. Forgot password opens in the same card and always answers: "If an account exists for this email, a reset link is on its way."
 

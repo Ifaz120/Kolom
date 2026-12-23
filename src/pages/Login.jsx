@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { sendEmailVerification, signInWithEmailAndPassword, signOut } from 'firebase/auth'
 import { toast } from 'sonner'
 import { auth } from '@/firebase'
@@ -9,17 +9,28 @@ import AuthSidePanel from '@/components/auth/AuthSidePanel'
 import { authErrorMessage } from '@/lib/authErrors'
 import { holdAuthGuard } from '@/lib/authGuard'
 import { useGoogleSignIn } from '@/lib/useGoogleSignIn'
-import { isAcBd } from '@/lib/validators'
+import { usePageTitle } from '@/lib/usePageTitle'
+import { isEmail } from '@/lib/validators'
 
 export default function Login() {
   const location = useLocation()
+  const navigate = useNavigate()
   const { refresh } = useAuth()
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(location.state?.error ?? '')
   const [notice, setNotice] = useState(location.state?.notice ?? '')
   const [unverified, setUnverified] = useState(false)
   const releaseRef = useRef(null) // guard held while an unverified user is still signed in
-  const { googleBusy, error: googleError, signInWithGoogle } = useGoogleSignIn()
+  const { googleBusy, error: googleError, clearError: clearGoogleError, signInWithGoogle } = useGoogleSignIn()
+  usePageTitle('Sign in')
+
+  // The message from Register has been read into state. Drop it from the history entry, or it
+  // comes back on every refresh. `from` stays: it decides where to go after signing in.
+  useEffect(() => {
+    if (!location.state?.notice && !location.state?.error) return
+    const { from } = location.state
+    navigate(location.pathname, { replace: true, state: from ? { from } : null })
+  }, [location, navigate])
 
   function endUnverifiedSession() {
     releaseRef.current?.()
@@ -39,9 +50,10 @@ export default function Login() {
   }, [])
 
   async function handleLogin({ email, password }) {
-    if (!isAcBd(email)) return
+    if (!isEmail(email)) return
     setBusy(true)
     setError('')
+    clearGoogleError()
     setNotice('')
     if (auth.currentUser) await signOut(auth).catch(() => {})
     endUnverifiedSession()
@@ -51,11 +63,6 @@ export default function Login() {
       const { user } = await signInWithEmailAndPassword(auth, email, password)
       await user.reload()
 
-      if (!isAcBd(user.email)) {
-        await signOut(auth)
-        setError('Only institutional (.ac.bd) accounts are allowed.')
-        return
-      }
       if (!user.emailVerified) {
         // Stay signed in just long enough to offer "Resend verification email".
         releaseRef.current = release
@@ -71,6 +78,12 @@ export default function Login() {
       if (!keepGuard) release()
       setBusy(false)
     }
+  }
+
+  function handleGoogle() {
+    setError('')
+    setNotice('')
+    return signInWithGoogle()
   }
 
   async function handleResend() {
@@ -100,7 +113,7 @@ export default function Login() {
       <AuthCard
         mode="login"
         onSubmit={handleLogin}
-        onGoogle={signInWithGoogle}
+        onGoogle={handleGoogle}
         busy={busy}
         googleBusy={googleBusy}
         error={error || googleError}

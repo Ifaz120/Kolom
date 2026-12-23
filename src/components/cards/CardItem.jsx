@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useOverflow } from '@/lib/useOverflow'
 import { cn, formatDate } from '@/lib/utils'
 
 function IconAction({ label, onClick, disabled, children, className }) {
@@ -20,7 +21,8 @@ function IconAction({ label, onClick, disabled, children, className }) {
 
 export default function CardItem({ card, onEdit, onDelete, isEditing = false, disabled = false }) {
   const [expanded, setExpanded] = useState(false)
-  const longAnswer = card.content.length > 110 || card.content.includes('\n')
+  const answerRef = useRef(null)
+  const { overflows } = useOverflow(answerRef, card.content)
 
   return (
     <article
@@ -29,10 +31,10 @@ export default function CardItem({ card, onEdit, onDelete, isEditing = false, di
         isEditing && 'ring-2 ring-primary',
       )}
     >
-      <h3 className="break-words font-display text-xl leading-snug font-semibold sm:text-[1.35rem]">{card.title}</h3>
+      <h3 className="wrap-anywhere font-display text-xl leading-snug font-semibold sm:text-[1.35rem]">{card.title}</h3>
       <div>
-        <p className={cn('whitespace-pre-wrap break-words text-muted-foreground', !expanded && 'line-clamp-2')}>{card.content}</p>
-        {longAnswer && (
+        <p ref={answerRef} className={cn('whitespace-pre-wrap wrap-anywhere text-muted-foreground', !expanded && 'line-clamp-2')}>{card.content}</p>
+        {(overflows || expanded) && (
           <button
             type="button"
             onClick={() => setExpanded((e) => !e)}
@@ -44,8 +46,10 @@ export default function CardItem({ card, onEdit, onDelete, isEditing = false, di
         )}
       </div>
       <div className="mt-auto flex items-center justify-between gap-2 pt-1">
-        <div className="flex min-w-0 items-center gap-2">
-          <Badge variant="secondary" className="max-w-[9rem] truncate">{card.deck}</Badge>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <Badge variant="secondary" className="max-w-[min(9rem,100%)] shrink" title={card.deck}>
+            <span className="truncate">{card.deck}</span>
+          </Badge>
           <span className="shrink-0 text-xs text-muted-foreground">{formatDate(card.createdAt)}</span>
         </div>
         <div className="flex shrink-0">

@@ -2,9 +2,11 @@ import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { TornPageIllustration } from '@/components/common/Illustrations'
 import { useAuth } from '@/context/AuthContext'
+import { usePageTitle } from '@/lib/usePageTitle'
 
 export default function NotFound() {
   const { user } = useAuth()
+  usePageTitle('Page not found')
   return (
     <div className="mx-auto flex max-w-md flex-col items-center py-10 text-center">
       <TornPageIllustration className="w-64 text-primary/70" />

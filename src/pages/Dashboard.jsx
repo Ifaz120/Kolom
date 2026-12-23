@@ -3,16 +3,17 @@ import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { toast } from 'sonner'
 import { BadgeCheck, CalendarPlus, Check, Copy, Layers, Library, Play, PencilLine } from 'lucide-react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import DeckTile from '@/components/cards/DeckTile'
 import EmptyState from '@/components/common/EmptyState'
+import LoadError from '@/components/common/LoadError'
 import SummaryCard from '@/components/common/SummaryCard'
 import { useAuth } from '@/context/AuthContext'
 import { useCards } from '@/lib/useCards'
+import { usePageTitle } from '@/lib/usePageTitle'
 import { createdMillis, greeting, groupByDeck, localPart } from '@/lib/utils'
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
@@ -78,7 +79,9 @@ function AccountCard({ user }) {
 
 export default function Dashboard() {
   const { user } = useAuth()
-  const { cards, loading, error } = useCards(user.uid)
+  const { cards, status, error, loadNotes } = useCards(user.uid)
+  const loading = status === 'loading'
+  usePageTitle('Dashboard')
 
   const decks = groupByDeck(cards)
   const weekAgo = Date.now() - WEEK_MS
@@ -93,7 +96,9 @@ export default function Dashboard() {
             {greeting()}, <span className="break-all">{localPart(user.email)}</span> 👋
           </h1>
           <p className="mt-2 text-muted-foreground">
-            {loading ? 'Opening your desk…' : cards.length ? 'Here is where your desk stands today.' : 'Your desk is ready for its first card.'}
+            {loading && 'Opening your desk…'}
+            {status === 'error' && 'Your cards could not be loaded.'}
+            {status === 'ready' && (cards.length ? 'Here is where your desk stands today.' : 'Your desk is ready for its first card.')}
           </p>
         </div>
         <Button asChild size="lg" className="h-14 px-8 text-base">
@@ -103,35 +108,28 @@ export default function Dashboard() {
         </Button>
       </header>
 
-      {error && (
-        <Alert variant="destructive" role="alert">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
+      {status === 'error' && <LoadError message={error} onRetry={loadNotes} />}
+      {status === 'ready' && error && <LoadError stale message={error} onRetry={loadNotes} />}
+
+      {status !== 'error' && (
+        <section aria-label="Summary" className="grid grid-cols-2 gap-4 sm:grid-cols-3 max-sm:*:last:col-span-2">
+          {loading ? (
+            Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-[6.5rem] rounded-xl" />)
+          ) : (
+            <>
+              <SummaryCard label="Total cards" value={cards.length} icon={Library} />
+              <SummaryCard label="Decks" value={decks.length} icon={Layers} />
+              <SummaryCard label="Added this week" value={addedThisWeek} icon={CalendarPlus} />
+            </>
+          )}
+        </section>
       )}
 
-      <section aria-label="Summary" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {loading ? (
-          Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[6.5rem] rounded-xl" />)
-        ) : (
-          <>
-            <SummaryCard label="Total cards" value={cards.length} icon={Library} />
-            <SummaryCard label="Decks" value={decks.length} icon={Layers} />
-            <SummaryCard label="Added this week" value={addedThisWeek} icon={CalendarPlus} />
-            <SummaryCard
-              label="Account"
-              value={<Badge variant="secondary" className="gap-1 text-base text-success"><BadgeCheck className="!size-4" /> Verified</Badge>}
-              icon={BadgeCheck}
-              hint=".ac.bd email"
-            />
-          </>
-        )}
-      </section>
-
-      {loading ? (
+      {status === 'error' ? null : loading ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-40 rounded-xl" />)}
         </div>
-      ) : cards.length === 0 && !error ? (
+      ) : cards.length === 0 ? (
         <EmptyState
           title="Your desk is empty."
           description="Write your first card. A question on the front, the answer on the back."
@@ -147,7 +145,7 @@ export default function Dashboard() {
         <>
           <section aria-labelledby="decks-title">
             <h2 id="decks-title" className="mb-4 text-2xl font-semibold">Your decks</h2>
-            <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
               {decks.map((d, i) => (
                 <motion.div key={d.name} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 8) * 0.05 }}>
                   <DeckTile name={d.name} count={d.cards.length} />
@@ -158,10 +156,10 @@ export default function Dashboard() {
 
           <section aria-labelledby="recent-title">
             <h2 id="recent-title" className="mb-4 text-2xl font-semibold">Recently added</h2>
-            <ul className="grid gap-4 md:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
               {recent.map((c) => (
                 <li key={c.id} className="index-card index-card--pad flex min-h-24 items-center p-4 pr-4 [--margin-x:1.5rem]">
-                  <p className="line-clamp-3 font-display text-lg leading-snug">{c.title}</p>
+                  <p className="line-clamp-3 min-w-0 font-display wrap-anywhere text-lg leading-snug">{c.title}</p>
                 </li>
               ))}
             </ul>

@@ -1,12 +1,11 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { signInWithPopup, signOut } from 'firebase/auth'
 import { auth, googleProvider } from '@/firebase'
 import { useAuth } from '@/context/AuthContext'
 import { authErrorMessage } from '@/lib/authErrors'
 import { holdAuthGuard } from '@/lib/authGuard'
-import { isAcBd } from '@/lib/validators'
 
-const GOOGLE_DENIED = 'Only verified institutional (.ac.bd) Google accounts can use Kolom.'
+const GOOGLE_DENIED = "This Google account's email isn't verified. Verify it with Google, then try again."
 
 export function useGoogleSignIn() {
   const { refresh } = useAuth()
@@ -19,8 +18,8 @@ export function useGoogleSignIn() {
     const release = holdAuthGuard()
     try {
       const { user } = await signInWithPopup(auth, googleProvider)
-      // Same checks as email/password: institutional domain AND verified email.
-      if (!isAcBd(user.email) || !user.emailVerified) {
+      // Same check as email/password: the email must be verified.
+      if (!user.emailVerified) {
         await signOut(auth)
         setError(GOOGLE_DENIED)
         return
@@ -36,5 +35,7 @@ export function useGoogleSignIn() {
     }
   }
 
-  return { googleBusy, error, signInWithGoogle }
+  const clearError = useCallback(() => setError(''), [])
+
+  return { googleBusy, error, clearError, signInWithGoogle }
 }

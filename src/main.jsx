@@ -6,10 +6,15 @@ import { ThemeProvider } from '@/context/ThemeContext'
 import { AuthProvider } from '@/context/AuthContext'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { Toaster } from '@/components/ui/sonner'
+import SetupMessage from '@/components/common/SetupMessage'
+import { missingConfigKeys } from '@/firebase'
 import App from '@/App'
 import '@/index.css'
 
-createRoot(document.getElementById('root')).render(
+const root = createRoot(document.getElementById('root'))
+
+if (missingConfigKeys.length > 0) root.render(<SetupMessage missing={missingConfigKeys} />)
+else root.render(
   <StrictMode>
     <BrowserRouter>
       <ThemeProvider>

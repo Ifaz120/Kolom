@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import HeroCardStack from '@/components/common/HeroCardStack'
 import { useAuth } from '@/context/AuthContext'
+import { usePageTitle } from '@/lib/usePageTitle'
 
 const STEPS = [
   { icon: PencilLine, title: 'Write cards', text: 'Put a question on the front and the answer on the back, in your own words.' },
@@ -13,7 +14,7 @@ const STEPS = [
 ]
 
 const FEATURES = [
-  { icon: ShieldCheck, title: 'Institutional-only access', text: 'Only verified .ac.bd email addresses can sign in or read a single card.' },
+  { icon: ShieldCheck, title: 'Verified accounts', text: 'Sign up with any email. You confirm it once, before your desk opens.' },
   { icon: Lock, title: 'Private by design', text: 'Security rules tie every card to its owner. Nobody else can open your desk.' },
   { icon: BookOpen, title: 'Study mode with flip cards', text: 'Full-screen cards, keyboard shortcuts, and a second pass on the ones you missed.' },
   { icon: Smartphone, title: 'Works on any device', text: 'Revise on a laptop in the library or a phone on the bus. Light and dark themes included.' },
@@ -21,6 +22,7 @@ const FEATURES = [
 
 export default function Home() {
   const { user, loading } = useAuth()
+  usePageTitle()
   return (
     <div className="space-y-20 sm:space-y-28">
       {/* Hero */}
@@ -35,7 +37,7 @@ export default function Home() {
             Write it once. Remember it for the exam.
           </h1>
           <p className="mt-6 max-w-xl text-lg text-muted-foreground sm:text-xl">
-            Kolom is a private flashcard desk for university students. Sign in with your institutional .ac.bd email.
+            Kolom is a private flashcard desk for university students. Sign in with any email.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             {loading ? (
@@ -60,7 +62,7 @@ export default function Home() {
           initial={{ opacity: 0, y: 18, rotate: 2 }}
           animate={{ opacity: 1, y: 0, rotate: 0 }}
           transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
-          className="relative px-4 pb-6"
+          className="relative px-6 pb-6 sm:px-4"
         >
           <HeroCardStack />
           <p lang="bn" className="mt-10 text-center font-bangla text-6xl leading-none font-medium text-margin sm:text-7xl" aria-label="Kolom, Bangla for pen">

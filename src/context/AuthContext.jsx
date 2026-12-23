@@ -1,13 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { onAuthStateChanged, signOut as firebaseSignOut } from 'firebase/auth'
 import { auth } from '@/firebase'
-import { isAcBd } from '@/lib/validators'
 import { isAuthGuardActive } from '@/lib/authGuard'
 
 const AuthContext = createContext(null)
 
 function isValidUser(u) {
-  return Boolean(u && u.emailVerified && isAcBd(u.email))
+  return Boolean(u?.emailVerified)
 }
 
 export function AuthProvider({ children }) {
@@ -20,7 +19,7 @@ export function AuthProvider({ children }) {
         setUser(firebaseUser)
       } else {
         setUser(null)
-        // Unverified / non-institutional accounts are never kept signed in, except while a
+        // Unverified accounts are never kept signed in, except while a
         // login or register flow is still handling them (it signs out by itself).
         if (firebaseUser && !isAuthGuardActive()) {
           try {

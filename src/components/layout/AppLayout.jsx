@@ -1,12 +1,14 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useLocation, useOutlet } from 'react-router-dom'
+import { useLocation, useNavigationType, useOutlet } from 'react-router-dom'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
+import ScrollKeeper from '@/components/layout/ScrollKeeper'
 import PaperBackground from '@/components/common/PaperBackground'
 
 export default function AppLayout() {
   const location = useLocation()
   const outlet = useOutlet()
+  const isBack = useNavigationType() === 'POP'
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -27,6 +29,7 @@ export default function AppLayout() {
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
           >
+            <ScrollKeeper entry={location.key} isBack={isBack} />
             {outlet}
           </motion.div>
         </AnimatePresence>

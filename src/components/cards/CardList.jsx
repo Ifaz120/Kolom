@@ -3,7 +3,7 @@ import CardItem from '@/components/cards/CardItem'
 
 export default function CardList({ cards, editingId, busy, onEdit, onDelete }) {
   return (
-    <ul className="grid gap-5 md:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-5 md:grid-cols-2">
       {cards.map((card, i) => (
         <motion.li
           key={card.id}

@@ -15,7 +15,7 @@ export default function MobileNav({ open, onOpenChange, links, user, onSignOut, 
       <SheetContent side="right" className="w-[80vw] max-w-xs">
         <SheetHeader>
           <SheetTitle className="font-display text-2xl">Kolom</SheetTitle>
-          <SheetDescription className="truncate">{user ? user.email : 'Private flashcards for .ac.bd students'}</SheetDescription>
+          <SheetDescription className="truncate">{user ? user.email : 'Private flashcards for students'}</SheetDescription>
         </SheetHeader>
         <nav aria-label="Mobile" className="flex flex-col gap-1 px-4">
           {links.map((l) => (

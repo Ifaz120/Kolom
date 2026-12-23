@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { isAcBd, validateCard } from './validators'
+import { isEmail, validateCard } from './validators'
 
-describe('isAcBd', () => {
-  it.each(['student@iiuc.ac.bd', 'x@ugrad.iiuc.ac.bd', 'x@ac.bd', '  Student@IIUC.AC.BD  '])(
+describe('isEmail', () => {
+  it.each(['someone@gmail.com', 'x@ugrad.iiuc.ac.bd', 'first.last+tag@mail.co.uk', '  Student@IIUC.AC.BD  '])(
     'accepts %s',
-    (email) => expect(isAcBd(email)).toBe(true),
+    (email) => expect(isEmail(email)).toBe(true),
   )
-  it.each(['x@gmail.com', 'x@fakeac.bd', 'x@ac.bd.com', 'x@iiuc.ac.bd.evil.com', '', 'ac.bd', null])(
+  it.each(['', 'gmail.com', 'x@gmail', '@gmail.com', 'a b@gmail.com', 'x@y@gmail.com', null])(
     'rejects %s',
-    (email) => expect(isAcBd(email)).toBe(false),
+    (email) => expect(isEmail(email)).toBe(false),
   )
 })
 

@@ -1,9 +1,9 @@
 <h1 align="center">Kolom <span lang="bn">(কলম)</span></h1>
-<p align="center"><em>Write it once. Remember it for the exam.</em><br/>A private flashcard desk for university students, sign-in restricted to verified <code>.ac.bd</code> emails.</p>
+<p align="center"><em>Write it once. Remember it for the exam.</em><br/>A private flashcard desk for university students, open to any verified email.</p>
 
 ## About
 
-Kolom is **one website** that combines **CSE-2340 Mini Project 5 (React SPA / UI)** and **Mini Project 6 (Firebase Auth + Firestore)**: one codebase, one repo, one Firebase project, one live URL. It evolves the earlier Secure Login Portal + Notes ("Campus Workspace") project and keeps its names (`auth`, `db`, `isAcBd`, `domainHelp`, `busy`/`error`/`notice`, `PrivateRoute`, `loadNotes`, `editingId`, the `notes` collection).
+Kolom is **one website** that combines **CSE-2340 Mini Project 5 (React SPA / UI)** and **Mini Project 6 (Firebase Auth + Firestore)**: one codebase, one repo, one Firebase project, one live URL. It evolves the earlier Secure Login Portal + Notes ("Campus Workspace") project and keeps its names (`auth`, `db`, `busy`/`error`/`notice`, `PrivateRoute`, `loadNotes`, `editingId`, the `notes` collection).
 
 **Why "Kolom"?** *Kolom* (কলম) means "pen" in Bangla. Before apps, we wrote revision notes with a kolom. The visual identity ("Paper & Ink") is a scholar's desk: warm paper, ruled index cards with a red margin line, deep ink blue, and a fountain-pen nib.
 
@@ -36,7 +36,7 @@ _Add screenshots here: landing, login, dashboard, My Cards (manage), study mode,
 - shadcn/ui: Button, Card, Input, Textarea, Label, Alert, AlertDialog, Tabs, Select, Badge, Progress, Switch, Sheet, DropdownMenu, Tooltip, Skeleton, Separator, Sonner
 
 **MP6 (Firebase)**
-- Email/password and Google sign-in, `.ac.bd` (subdomains allowed) validated in the UI before any Firebase call
+- Email/password and Google sign-in, open to any email address, format checked in the UI before any Firebase call
 - Verification email on register, immediate sign-out, unverified users blocked at login (with "Resend verification email") and in `onAuthStateChanged`
 - Google sign-in applies the same domain + verified checks
 - `PrivateRoute` waits for auth to resolve (refresh keeps you signed in); `PublicOnlyRoute` redirects signed-in users
@@ -77,7 +77,7 @@ firestore.rules  firebase.json  firestore.indexes.json  vercel.json
 npm install
 cp .env.example .env     # then fill in the values
 npm run dev
-npm test                 # validator tests (isAcBd, card limits)
+npm test                 # validator tests (isEmail, card limits), study session, card drafts
 npm run build
 npm run zip              # creates kolom-source.zip (no node_modules, dist, .env, .git)
 ```
@@ -99,8 +99,8 @@ Copy `.env.example` to `.env` (never commit `.env`). Values are in Firebase Cons
 ### Firestore rules
 
 See `firestore.rules`. Summary:
-- `isInstitutional()`: signed in, `email_verified == true`, email matches `*.ac.bd`.
-- Read/delete: institutional **and** `resource.data.userId == request.auth.uid`.
+- `isVerified()`: signed in and `email_verified == true` (any email domain).
+- Read/delete: verified **and** `resource.data.userId == request.auth.uid`.
 - Create: `userId == auth.uid`, `createdAt == request.time`, valid card (exact field set, string sizes 200 / 2000 / 40).
 - Update: owner only, `userId` and `createdAt` unchanged, still a valid card (so `deck` is required).
 - Everything else is denied.
@@ -113,8 +113,8 @@ See `firestore.rules`. Summary:
 
 ## Testing checklist (live site)
 
-1. Register with a gmail address → rejected in the UI.
-2. Register with an `@iiuc.ac.bd` address → verification email arrives.
+1. Register with a mistyped address such as `you@gmail` → rejected in the UI.
+2. Register with any real address (Gmail, university, anything) → verification email arrives.
 3. Sign in before verifying → blocked, "Resend verification email" works.
 4. Verify → sign in → refresh on `/dashboard` (still signed in).
 5. Add cards in two decks → edit, cancel edit, delete.

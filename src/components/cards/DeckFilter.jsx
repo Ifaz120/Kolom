@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 export default function DeckFilter({ decks, value, onDeckChange, totalCount }) {
   const chip = (active) =>
     cn(
-      'inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors active:scale-[0.97]',
+      'inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors active:scale-[0.97]',
       active
         ? 'border-primary bg-primary text-primary-foreground'
         : 'border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground',
@@ -21,8 +21,9 @@ export default function DeckFilter({ decks, value, onDeckChange, totalCount }) {
           className={chip(value === d.name)}
           aria-pressed={value === d.name}
           onClick={() => onDeckChange(d.name)}
+          title={d.name}
         >
-          {d.name} <span className="opacity-70">{d.cards.length}</span>
+          <span className="truncate">{d.name}</span> <span className="opacity-70">{d.cards.length}</span>
         </button>
       ))}
     </div>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Loader2, Plus, Save } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -6,7 +6,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { CONTENT_MAX, DECK_MAX, DEFAULT_DECK, TITLE_MAX, validateCard } from '@/lib/validators'
+import { draftValues } from '@/lib/cardDraft'
+import { CONTENT_MAX, DECK_MAX, TITLE_MAX, validateCard } from '@/lib/validators'
 import { cn } from '@/lib/utils'
 
 const NEW_DECK = '__new__'
@@ -19,28 +20,30 @@ function Counter({ value, max }) {
   )
 }
 
-// Remounted (via `key`) whenever the card being edited changes, so state starts from the right values.
-export default function CardForm({ editingCard, decks, busy, highlight, onSubmit, onCancel }) {
-  const editing = Boolean(editingCard)
-  const initialDeck = editingCard?.deck || DEFAULT_DECK
-  const [title, setTitle] = useState(editingCard?.title ?? '')
-  const [content, setContent] = useState(editingCard?.content ?? '')
-  const [choice, setChoice] = useState(initialDeck)
-  const [newDeck, setNewDeck] = useState('')
+// The draft lives in Notes, so a half-written card survives a switch to the Study tab.
+// `fallbackDeck` is shown until the student picks a deck.
+export default function CardForm({ draft, onDraftChange, fallbackDeck, editing, decks, busy, highlight, onSubmit, onCancel }) {
   const [error, setError] = useState('')
+  const newDeckRef = useRef(null)
+  const { title, content, newDeck } = draft
+  const naming = newDeck !== null
+  const values = draftValues(draft, fallbackDeck)
+  const choice = naming ? NEW_DECK : values.deck
 
-  const options = useMemo(() => [...new Set([...decks, initialDeck])], [decks, initialDeck])
-  const deck = choice === NEW_DECK ? newDeck : choice
+  const options = useMemo(
+    () => [...new Set([...decks, fallbackDeck, ...(draft.deck ? [draft.deck] : [])])],
+    [decks, fallbackDeck, draft.deck],
+  )
+
+  function chooseDeck(value) {
+    onDraftChange(value === NEW_DECK ? { newDeck: '' } : { deck: value, newDeck: null })
+  }
 
   function handleSubmit(e) {
     e.preventDefault()
-    const problem = validateCard({ title, content, deck })
-    if (problem) {
-      setError(problem)
-      return
-    }
-    setError('')
-    onSubmit({ title, content, deck })
+    const problem = validateCard(values)
+    setError(problem)
+    if (!problem) onSubmit(values)
   }
 
   return (
@@ -71,7 +74,7 @@ export default function CardForm({ editingCard, decks, busy, highlight, onSubmit
         <Textarea
           id="card-title"
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(e) => onDraftChange({ title: e.target.value })}
           maxLength={TITLE_MAX}
           rows={2}
           placeholder="What is the time complexity of binary search?"
@@ -88,7 +91,7 @@ export default function CardForm({ editingCard, decks, busy, highlight, onSubmit
         <Textarea
           id="card-content"
           value={content}
-          onChange={(e) => setContent(e.target.value)}
+          onChange={(e) => onDraftChange({ content: e.target.value })}
           maxLength={CONTENT_MAX}
           rows={4}
           placeholder="O(log n): each step halves the search range."
@@ -99,12 +102,19 @@ export default function CardForm({ editingCard, decks, busy, highlight, onSubmit
 
       <div className="space-y-2">
         <Label htmlFor="card-deck">Deck</Label>
-        <div className={cn('grid gap-3', choice === NEW_DECK && 'sm:grid-cols-2')}>
-          <Select value={choice} onValueChange={setChoice} disabled={busy}>
+        <div className={cn('grid grid-cols-1 gap-3', naming && 'sm:grid-cols-2')}>
+          <Select value={choice} onValueChange={chooseDeck} disabled={busy}>
             <SelectTrigger id="card-deck" className="bg-card/70">
               <SelectValue placeholder="Choose a deck" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent
+              onCloseAutoFocus={(e) => {
+                // "New deck…" was picked: go to the name field instead of back to the menu button.
+                if (!newDeckRef.current) return
+                e.preventDefault()
+                newDeckRef.current.focus()
+              }}
+            >
               {options.map((name) => (
                 <SelectItem key={name} value={name}>
                   {name}
@@ -114,12 +124,12 @@ export default function CardForm({ editingCard, decks, busy, highlight, onSubmit
               <SelectItem value={NEW_DECK}>New deck…</SelectItem>
             </SelectContent>
           </Select>
-          {choice === NEW_DECK && (
+          {naming && (
             <Input
-              autoFocus
+              ref={newDeckRef}
               aria-label="New deck name"
               value={newDeck}
-              onChange={(e) => setNewDeck(e.target.value)}
+              onChange={(e) => onDraftChange({ newDeck: e.target.value })}
               maxLength={DECK_MAX}
               placeholder="e.g. CSE-2340"
               className="bg-card/70"
