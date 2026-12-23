@@ -1,13 +1,13 @@
-import { LogOut, Menu } from 'lucide-react'
+import { CircleUserRound, LogOut, Menu } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import InkNavLink from '@/components/layout/InkNavLink'
 
-export default function MobileNav({ open, onOpenChange, links, user, onSignOut, signingOut }) {
+export default function MobileNav({ open, onOpenChange, links, user, onOpenAccount, onSignOut, signingOut, triggerRef }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu">
+        <Button ref={triggerRef} variant="ghost" size="icon" className="md:hidden" aria-label="Open menu">
           <Menu />
         </Button>
       </SheetTrigger>
@@ -36,7 +36,10 @@ export default function MobileNav({ open, onOpenChange, links, user, onSignOut, 
           ))}
         </nav>
         {user && (
-          <div className="mt-auto p-5">
+          <div className="mt-auto space-y-2 p-5">
+            <Button variant="ghost" size="lg" className="w-full" onClick={onOpenAccount}>
+              <CircleUserRound /> Account details
+            </Button>
             <Button variant="outline" size="lg" className="w-full" onClick={onSignOut} disabled={signingOut}>
               <LogOut /> Sign out
             </Button>

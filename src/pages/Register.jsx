@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { createUserWithEmailAndPassword, sendEmailVerification, signOut } from 'firebase/auth'
 import { auth } from '@/firebase'
 import AuthCard from '@/components/auth/AuthCard'
-import AuthSidePanel from '@/components/auth/AuthSidePanel'
+import AuthLayout from '@/components/auth/AuthLayout'
 import { authErrorMessage } from '@/lib/authErrors'
 import { holdAuthGuard } from '@/lib/authGuard'
 import { useGoogleSignIn } from '@/lib/useGoogleSignIn'
@@ -41,6 +41,7 @@ export default function Register() {
       setError(authErrorMessage(err))
       // Never leave a half-registered session open.
       if (auth.currentUser) await signOut(auth).catch(() => {})
+      return false
     } finally {
       release()
       setBusy(false)
@@ -53,8 +54,7 @@ export default function Register() {
   }
 
   return (
-    <div className="grid items-center gap-8 lg:grid-cols-2">
-      <AuthSidePanel />
+    <AuthLayout quote="You remember what you wrote with your own hand.">
       <AuthCard
         mode="register"
         onSubmit={handleRegister}
@@ -63,6 +63,6 @@ export default function Register() {
         googleBusy={googleBusy}
         error={error || googleError}
       />
-    </div>
+    </AuthLayout>
   )
 }

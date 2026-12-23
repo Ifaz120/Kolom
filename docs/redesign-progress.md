@@ -1,12 +1,26 @@
 # Kolom redesign progress
 
-**Status: Phases 0 to 3 done. Next: Phase 4 (dashboard, login and register).**
+**Status: Phases 0 to 4 done. Next: Phase 5 (landing page and 404).**
 
 New session: read `kolom_redesign_prompt.md`, then `docs/redesign-plan.md`, then this file. Work on one phase, update this file, stop. Never run git write commands. Bug numbers refer to the plan.
 
-## Handoff notes (end of Phase 3)
+## Handoff notes (end of Phase 4)
 
-- **Git:** `run-phases.sh` commits and pushes each phase. Suggested message: `Phase 3: study focus mode with swipe, new result screen, two-column My Cards with live preview`.
+- **Git:** Phase 4 is not committed. The owner commits by hand.
+- **Dashboard:** greeting and "Study all N cards" first, then decks, then one line of numbers and the five newest questions. From 768px the card beside the greeting shows the oldest question, because there is no saved study progress to pick from.
+- **Greeting:** `nameOf(user)` in `lib/utils.js` uses the display name, else a name found in the email, else nothing (student IDs such as `c253091`). It replaced `localPart`.
+- **Account details:** `AccountDialog`, opened from the user menu and the mobile menu. `Navbar` holds its state and returns focus to the button that opened the menu. New `ui/dialog.jsx` (Radix Dialog, already installed).
+- **Auth:** `AuthLayout` (paper panel, slim strip on phones) > `AuthCard` > `Field` / `PasswordField`. Field errors sit under their field and focus goes to the first one; Firebase errors stay in the alert at the top. Rules are in `validateAccount` (`lib/validators.js`, tested). Inputs are `readOnly` while busy, not disabled, so focus is kept.
+- **Forgot password** is a view inside the sign-in card, with no route of its own. It gives the same answer for an unknown email. It works for any email (owner's decision, not `.ac.bd` only).
+- **The auth card is aligned to the top,** not centred, so an error does not move the form.
+- **The resting pen** on the auth panel is a still drawing. The `InkStroke` animation is still only in the result screen and, in Phase 5, the hero.
+- **Removed:** `AuthSidePanel`, `SummaryCard`, `NibIllustration`. `ui/card.jsx` is now used only by `Home`, so delete it if Phase 5 stops using it.
+- **Never tested for real:** the reset email itself (the mock only records the call).
+- **JavaScript, gzipped:** first load 381.2 kB (381.3 after Phase 3). All files 419.5 kB (418.6).
+
+## Handoff notes from Phase 3, still true
+
+- **Git, 24 Dec 2026 02:40:** Phases 0 to 3 are committed and pushed on the `redesign` branch, not `main`. `run-phases.sh` made the Phase 3 commit and was deleted from the folder afterwards (that deletion is not committed). If the script is not in use, the owner commits by hand as before.
 - **Focus mode:** `useFocusMode(on)` (`lib/focusMode.js`) makes `AppLayout` drop the navbar, footer and page margins. It is on during a session and its result.
 - **Study screen:** `StudySession` (layout, keys, dialog) > `SwipeCard` (drag, stamps, exit) > `Flashcard` (flip). Buttons, keys and swipes all leave along the same path. `lib/swipe.js` decides what a swipe means and has tests. Only touch and pen drag; a mouse selects text. `touch-pan-y` must stay on both the card and its text area, or long answers stop scrolling or swiping.
 - **The result waits for the last card to leave** (`cleared` in `StudyTab`).
@@ -32,7 +46,7 @@ New session: read `kolom_redesign_prompt.md`, then `docs/redesign-plan.md`, then
 - **Differences from the plan:** the study question uses 2.25rem lines on a phone and 3rem on desktop, because 2.5rem was too tight for 2rem Bangla text. H1 line height is 1.2, because tighter cut close to descenders.
 - **Lazy pages:** all but Home, fetched when the browser is idle. `ErrorBoundary` wraps each page (the navbar keeps working) and the whole app.
 - **JavaScript, gzipped:** first load 378.4 kB, was 399.5 kB. All files together 411.3 kB, was 399.5 kB. The `radix` and `vendor` groups in `vite.config.js` are gone, because they forced form widgets onto the landing page.
-- **Left for later phases on purpose:** dashboard layout, greeting and 👋 (4), rotating login quotes (4), landing sections and icon grid (5).
+- **Left for Phase 5 on purpose:** landing sections and icon grid.
 
 ## Handoff notes from Phase 1, still true
 
@@ -44,7 +58,6 @@ New session: read `kolom_redesign_prompt.md`, then `docs/redesign-plan.md`, then
 - **State lives in `Notes`:** the study session (`useReducer` with `lib/studySession.js`), the new-card draft, the edit draft and the last used deck. Tabs only render it.
 - **`useCards` returns `status`** (`loading`, `error`, `ready`) instead of `loading`. `ready` with an `error` means a refresh failed and older cards are still shown.
 - **The study card is not a button.** Buttons and keys do the flipping; clicking the card also flips it. `Flashcard` moves focus to the visible side only when focus was lost, so keep that.
-- **Temporary, to be replaced:** the 3 dashboard stat tiles (Phase 4).
 - **Missing config:** any missing `VITE_FIREBASE_*` value now shows the setup page, so all six must be set on Vercel.
 - **Port 5173** may be the owner's own dev server. Do not stop it.
 
@@ -87,10 +100,11 @@ New session: read `kolom_redesign_prompt.md`, then `docs/redesign-plan.md`, then
 
 ## Phase 4: Dashboard, Login and Register
 
-- [ ] Dashboard order, deck stacks, number strip, greeting
-- [ ] Account dialog, reachable on mobile
-- [ ] Auth panel (N14), field errors, focus on first invalid field
-- [ ] Forgot password
+- [x] Dashboard order, deck stacks, number strip, greeting
+- [x] Account dialog, reachable on mobile
+- [x] Auth panel (N14), field errors, focus on first invalid field
+- [x] Forgot password
+- [x] No overflow or cut text at 320 to 1536px. Screenshots reviewed at each width, but not every page in both themes at every width (auth at 768 and 1536px was not looked at): finish in Phase 6
 
 ## Phase 5: Landing page and 404
 
@@ -127,8 +141,10 @@ REAL_FIREBASE=1 node $V --config $H/vite.config.mjs   # :5191, real SDK with emp
 |---|---|
 | `suite.sh phase1` | 38 checks, every Phase 1 bug, about 35 seconds. Needs :5192 and :5191. `suite.sh phase1 R3` runs matching checks, `V=1` prints details. Run after every phase. |
 | `suite.sh phase3` | 30 checks, about 25 seconds: real touch swipes, focus mode, Back, pause, results, both form layouts, toolbar, worst-case data at 6 widths. Needs :5192. Run after every phase. |
+| `suite.sh phase4` | 23 checks, about 15 seconds: greeting, order, deck links, account dialog, field errors and focus, password reset, worst-case data at 6 widths. Needs :5192. Run after every phase. |
+| `look4.mjs` | Screenshots of the dashboard, auth and account dialog: `node look4.mjs dash,auth,account 375,1280 light,dark`. |
 | `look3.mjs` | Screenshots of My Cards and study: `node look3.mjs manage,study,result 375,1280 light,dark`. `OUT` names the sheet, `W` sets the thumbnail width. |
-| `suite.sh phase2` | 88 checks, about 25 seconds: contrast of all painted text and field borders, 44px touch areas, text on the lines, Bangla font, error screens, lazy pages. Needs :5192. Run after every phase. |
+| `suite.sh phase2` | 105 checks, about 25 seconds: contrast of all painted text and field borders, 44px touch areas, text on the lines, Bangla font, error screens, lazy pages. Needs :5192. Run after every phase. |
 | `detail.mjs` | Close-ups (`detail.png`) and menus, dialogs, toasts (`overlays.png`). Run after `phase2`. |
 | `rules.mjs` | Tests `firestore.rules` in the Firestore emulator. Start it first: `java -jar ~/.cache/firebase/emulators/cloud-firestore-emulator-*.jar --host 127.0.0.1 --port 8099 --rules firestore.rules` |
 | `audit.mjs` | The Phase 0 audit. Replaced by `phase2.mjs`. |

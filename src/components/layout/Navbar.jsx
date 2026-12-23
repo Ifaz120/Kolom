@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useAuth } from '@/context/AuthContext'
+import AccountDialog from '@/components/layout/AccountDialog'
 import Logo from '@/components/layout/Logo'
 import ThemeToggle from '@/components/layout/ThemeToggle'
 import MobileNav from '@/components/layout/MobileNav'
@@ -14,8 +15,23 @@ export default function Navbar() {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
+  const avatarRef = useRef(null)
+  const menuRef = useRef(null)
 
   const links = user ? privateLinks : loading ? publicLinks.slice(0, 1) : publicLinks
+
+  function openAccount() {
+    setMenuOpen(false)
+    setAccountOpen(true)
+  }
+
+  // The menu that opened the dialog is gone by now, so go back to the button that opened the menu.
+  function restoreFocus(e) {
+    e.preventDefault()
+    const visible = [avatarRef, menuRef].find(({ current }) => current?.getClientRects().length)
+    visible?.current.focus()
+  }
 
   async function handleSignOut() {
     setSigningOut(true)
@@ -48,7 +64,7 @@ export default function Navbar() {
           <ThemeToggle />
           {user && (
             <div className="hidden md:block">
-              <UserMenu email={user.email} onSignOut={handleSignOut} disabled={signingOut} />
+              <UserMenu triggerRef={avatarRef} email={user.email} onOpenAccount={openAccount} onSignOut={handleSignOut} disabled={signingOut} />
             </div>
           )}
           <MobileNav
@@ -56,11 +72,14 @@ export default function Navbar() {
             onOpenChange={setMenuOpen}
             links={links}
             user={user}
+            triggerRef={menuRef}
+            onOpenAccount={openAccount}
             onSignOut={handleSignOut}
             signingOut={signingOut}
           />
         </div>
       </div>
+      {user && <AccountDialog user={user} open={accountOpen} onOpenChange={setAccountOpen} onCloseAutoFocus={restoreFocus} />}
     </header>
   )
 }

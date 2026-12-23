@@ -1,20 +1,20 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CheckCircle2, Eye, EyeOff, Loader2, MailWarning } from 'lucide-react'
+import { CheckCircle2, Loader2, MailWarning } from 'lucide-react'
+import Field, { PasswordField } from '@/components/auth/Field'
+import GoogleSignInButton from '@/components/auth/GoogleSignInButton'
+import ResetPassword from '@/components/auth/ResetPassword'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
-import GoogleSignInButton from '@/components/auth/GoogleSignInButton'
-import { PASSWORD_MIN, isEmail } from '@/lib/validators'
+import { focusIfLost } from '@/lib/focus'
+import { EMAIL_HELP, PASSWORD_MIN, isEmail, validateAccount } from '@/lib/validators'
 
-const EMAIL_HELP = 'Enter a full email address, for example you@gmail.com.'
+const linkClass = 'hit-area font-medium text-primary underline-offset-4 hover:underline'
 
 export default function AuthCard({
   mode, // "login" | "register"
-  onSubmit,
+  onSubmit, // resolves to false when it failed
   onGoogle,
   busy = false,
   googleBusy = false,
@@ -22,175 +22,173 @@ export default function AuthCard({
   notice = '',
   unverified = false,
   onResend,
+  onReset, // login only
+  onSwitch, // login only: moving between signing in and resetting clears old messages
 }) {
   const isRegister = mode === 'register'
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [confirm, setConfirm] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const [fieldError, setFieldError] = useState('')
-  const [emailTouched, setEmailTouched] = useState(false)
-
-  const emailInvalid = email.trim() !== '' && !isEmail(email)
-  const showEmailError = emailInvalid && emailTouched
+  const [values, setValues] = useState({ email: '', password: '', confirm: '' })
+  const [errors, setErrors] = useState({})
+  const [resetting, setResetting] = useState(false)
+  const refs = { email: useRef(null), password: useRef(null), confirm: useRef(null) }
+  const forgotRef = useRef(null)
+  const resendRef = useRef(null)
   const anyBusy = busy || googleBusy
 
-  function handleSubmit(e) {
+  useEffect(() => {
+    if (unverified) focusIfLost(resendRef.current)
+  }, [unverified])
+
+  function change(name, value) {
+    setValues((v) => ({ ...v, [name]: value }))
+    // A new password can also settle the "does not match" below it.
+    setErrors((e) => ({ ...e, [name]: '', ...(name === 'password' && { confirm: '' }) }))
+  }
+
+  async function handleSubmit(e) {
     e.preventDefault()
+    if (anyBusy) return
     // Validate everything locally BEFORE any Firebase call.
-    if (!isEmail(email)) {
-      setEmailTouched(true)
-      setFieldError(EMAIL_HELP)
+    const found = validateAccount(values, isRegister)
+    setErrors(found)
+    const [first] = Object.keys(found)
+    if (first) {
+      refs[first].current.focus()
       return
     }
-    if (password.length < PASSWORD_MIN) {
-      setFieldError(`Password must be at least ${PASSWORD_MIN} characters.`)
-      return
-    }
-    if (isRegister && password !== confirm) {
-      setFieldError('Passwords do not match.')
-      return
-    }
-    setFieldError('')
-    onSubmit({ email: email.trim().toLowerCase(), password })
+    const ok = await onSubmit({ email: values.email.trim().toLowerCase(), password: values.password })
+    if (ok === false) focusIfLost(refs.password.current)
   }
 
   function handleGoogle() {
-    setFieldError('') // only the newest problem is shown
+    setErrors({}) // only the newest problem is shown
     onGoogle()
   }
 
-  const shownError = fieldError || error
+  function switchTo(reset) {
+    setErrors({})
+    onSwitch()
+    setResetting(reset)
+    if (!reset) requestAnimationFrame(() => forgotRef.current?.focus({ preventScroll: true }))
+  }
+
+  const field = (name) => ({
+    ref: refs[name],
+    id: name,
+    value: values[name],
+    onChange: (e) => change(name, e.target.value),
+    error: errors[name],
+    readOnly: anyBusy,
+  })
+
+  const problem = error && (
+    <Alert variant="destructive" role="alert">
+      <AlertDescription>{error}</AlertDescription>
+    </Alert>
+  )
+
+  if (resetting) {
+    return (
+      <div className="surface mx-auto w-full max-w-md p-5 sm:p-8">
+        <ResetPassword
+          email={values.email}
+          onEmailChange={(email) => change('email', email)}
+          onReset={onReset}
+          onBack={() => switchTo(false)}
+          busy={busy}
+          alert={problem}
+        />
+      </div>
+    )
+  }
 
   return (
-    <Card className="mx-auto w-full max-w-md gap-5">
-      <CardHeader>
-        <CardTitle className="font-display text-h2 font-semibold">
-          {isRegister ? 'Start your desk' : 'Welcome back'}
-        </CardTitle>
-        <CardDescription className="text-base">
+    <div className="surface mx-auto w-full max-w-md space-y-5 p-5 sm:p-8">
+      <header>
+        <h1 className="text-h2 font-semibold">{isRegister ? 'Start your desk' : 'Welcome back'}</h1>
+        <p className="mt-1.5 text-muted-foreground">
           {isRegister ? 'Register with any email address.' : 'Sign in to open your cards.'}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div aria-live="polite" className="space-y-3 empty:hidden">
-          {notice && (
-            <Alert role="status">
-              <CheckCircle2 className="text-success" />
-              <AlertDescription className="text-foreground">{notice}</AlertDescription>
-            </Alert>
-          )}
-          {shownError && (
-            <Alert variant="destructive" role="alert">
-              <AlertDescription>{shownError}</AlertDescription>
-            </Alert>
-          )}
-          {unverified && (
-            <Alert role="alert" className="border-warning-foreground/30 bg-warning text-warning-foreground">
-              <MailWarning />
-              <AlertTitle>Email not verified</AlertTitle>
-              <AlertDescription className="text-warning-foreground/90">
-                <p>Open the verification link we emailed you, then sign in again.</p>
-                <Button type="button" size="sm" variant="outline" className="mt-2" onClick={onResend} disabled={anyBusy}>
-                  {busy && <Loader2 className="animate-spin" />} Resend verification email
-                </Button>
-              </AlertDescription>
-            </Alert>
-          )}
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              onBlur={() => setEmailTouched(true)}
-              aria-invalid={showEmailError}
-              aria-describedby={showEmailError || isRegister ? 'email-help' : undefined}
-              placeholder="you@example.com"
-              disabled={anyBusy}
-            />
-            {(showEmailError || isRegister) && (
-              <p id="email-help" className={`text-sm ${showEmailError ? 'font-medium text-destructive' : 'text-muted-foreground'}`}>
-                {showEmailError ? EMAIL_HELP : "We'll send a verification link to this address."}
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
-            <div className="relative">
-              <Input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete={isRegister ? 'new-password' : 'current-password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="pr-11"
-                disabled={anyBusy}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((s) => !s)}
-                className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-muted-foreground hover:text-foreground"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-              </button>
-            </div>
-            {isRegister && <p className="text-sm text-muted-foreground">At least {PASSWORD_MIN} characters.</p>}
-          </div>
-
-          {isRegister && (
-            <div className="space-y-2">
-              <Label htmlFor="confirm">Confirm password</Label>
-              <Input
-                id="confirm"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="new-password"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                disabled={anyBusy}
-              />
-            </div>
-          )}
-
-          <Button type="submit" size="lg" className="w-full" disabled={anyBusy}>
-            {busy && !unverified && <Loader2 className="animate-spin" />}
-            {isRegister ? 'Create account' : 'Sign in'}
-          </Button>
-        </form>
-
-        <div className="flex items-center gap-3" aria-hidden="true">
-          <Separator className="flex-1" />
-          <span className="text-sm text-muted-foreground">or</span>
-          <Separator className="flex-1" />
-        </div>
-
-        <GoogleSignInButton onClick={handleGoogle} busy={googleBusy} disabled={busy} />
-
-        <p className="text-center text-muted-foreground">
-          {isRegister ? (
-            <>
-              Already have an account?{' '}
-              <Link to="/login" className="hit-area font-medium text-primary underline-offset-4 hover:underline">
-                Sign in
-              </Link>
-            </>
-          ) : (
-            <>
-              New to Kolom?{' '}
-              <Link to="/register" className="hit-area font-medium text-primary underline-offset-4 hover:underline">
-                Create an account
-              </Link>
-            </>
-          )}
         </p>
-      </CardContent>
-    </Card>
+      </header>
+
+      <div aria-live="polite" className="space-y-3 empty:hidden">
+        {notice && (
+          <Alert role="status">
+            <CheckCircle2 className="text-success" />
+            <AlertDescription className="text-foreground wrap-anywhere">{notice}</AlertDescription>
+          </Alert>
+        )}
+        {problem}
+        {unverified && (
+          <Alert role="alert" className="border-warning-foreground/30 bg-warning text-warning-foreground">
+            <MailWarning />
+            <AlertTitle>Email not verified</AlertTitle>
+            <AlertDescription className="text-warning-foreground/90">
+              <p>Open the verification link we emailed you, then sign in again.</p>
+              <Button ref={resendRef} type="button" size="sm" variant="outline" className="mt-2" onClick={onResend} disabled={anyBusy}>
+                {busy && <Loader2 className="animate-spin" />} Resend verification email
+              </Button>
+            </AlertDescription>
+          </Alert>
+        )}
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <Field
+          {...field('email')}
+          label="Email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          hint={isRegister && "We'll send a verification link to this address."}
+          onBlur={(e) => {
+            // Not on the way to a button: the new line would move it from under the pointer.
+            if (e.relatedTarget?.matches('button, a')) return
+            if (values.email.trim() && !isEmail(values.email)) setErrors((e) => ({ ...e, email: EMAIL_HELP }))
+          }}
+        />
+        <PasswordField
+          {...field('password')}
+          label="Password"
+          autoComplete={isRegister ? 'new-password' : 'current-password'}
+          hint={isRegister && `At least ${PASSWORD_MIN} characters`}
+          met={values.password.length >= PASSWORD_MIN}
+        />
+        {isRegister && (
+          <PasswordField
+            {...field('confirm')}
+            label="Confirm password"
+            autoComplete="new-password"
+            hint={values.confirm && values.confirm === values.password && 'Passwords match'}
+            met
+          />
+        )}
+        {!isRegister && (
+          <p className="text-sm">
+            <button ref={forgotRef} type="button" onClick={() => switchTo(true)} disabled={anyBusy} className={linkClass}>
+              Forgot password?
+            </button>
+          </p>
+        )}
+        <Button type="submit" size="lg" className="w-full" disabled={anyBusy}>
+          {busy && !unverified && <Loader2 className="animate-spin" />}
+          {isRegister ? 'Create account' : 'Sign in'}
+        </Button>
+      </form>
+
+      <div className="flex items-center gap-3" aria-hidden="true">
+        <Separator className="flex-1" />
+        <span className="text-sm text-muted-foreground">or</span>
+        <Separator className="flex-1" />
+      </div>
+
+      <GoogleSignInButton onClick={handleGoogle} busy={googleBusy} disabled={busy} />
+
+      <p className="text-center text-muted-foreground">
+        {isRegister ? 'Already have an account? ' : 'New to Kolom? '}
+        <Link to={isRegister ? '/login' : '/register'} className={linkClass}>
+          {isRegister ? 'Sign in' : 'Create an account'}
+        </Link>
+      </p>
+    </div>
   )
 }

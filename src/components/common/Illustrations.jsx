@@ -45,18 +45,3 @@ export function TornPageIllustration({ className = '' }) {
     </svg>
   )
 }
-
-export function NibIllustration({ className = '' }) {
-  return (
-    <svg viewBox="0 0 240 320" className={className} aria-hidden="true">
-      <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M70 30h100c3 52 20 82 20 110 0 28-14 52-34 72l-36 66-36-66c-20-20-34-44-34-72 0-28 17-58 20-110Z" fill="currentColor" fillOpacity="0.06" />
-        <path d="M120 150v128" />
-        <circle cx="120" cy="124" r="14" />
-        <path d="M78 62h84M72 86h96" opacity="0.4" />
-        <path d="M96 30c0 20 3 36 8 48M144 30c0 20-3 36-8 48" opacity="0.4" />
-      </g>
-      <path d="M20 300c34-10 54 8 92-2 40-10 60 6 108-4" fill="none" stroke="var(--margin)" strokeWidth="2.5" strokeLinecap="round" opacity="0.8" />
-    </svg>
-  )
-}

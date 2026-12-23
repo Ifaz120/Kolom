@@ -25,3 +25,17 @@ export function validateCard({ title, content, deck }) {
   if (d.length > DECK_MAX) return `The deck name must be ${DECK_MAX} characters or fewer.`
   return ''
 }
+
+export const EMAIL_HELP = 'Enter a full email address, for example you@gmail.com.'
+
+// -> { email, password, confirm }, holding only the fields with a problem, in the order they appear.
+export function validateAccount({ email, password, confirm }, isRegister) {
+  const errors = {}
+  if (!isEmail(email)) errors.email = EMAIL_HELP
+  if (!password) errors.password = isRegister ? 'Choose a password.' : 'Enter your password.'
+  else if (isRegister && password.length < PASSWORD_MIN) errors.password = `Use at least ${PASSWORD_MIN} characters.`
+  if (isRegister && !errors.password && confirm !== password) {
+    errors.confirm = confirm ? 'This does not match the password above.' : 'Type the password again.'
+  }
+  return errors
+}

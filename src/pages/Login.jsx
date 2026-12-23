@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { sendEmailVerification, signInWithEmailAndPassword, signOut } from 'firebase/auth'
+import { sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from 'firebase/auth'
 import { toast } from 'sonner'
 import { auth } from '@/firebase'
 import { useAuth } from '@/context/AuthContext'
 import AuthCard from '@/components/auth/AuthCard'
-import AuthSidePanel from '@/components/auth/AuthSidePanel'
+import AuthLayout from '@/components/auth/AuthLayout'
 import { authErrorMessage } from '@/lib/authErrors'
 import { holdAuthGuard } from '@/lib/authGuard'
 import { useGoogleSignIn } from '@/lib/useGoogleSignIn'
@@ -74,10 +74,35 @@ export default function Login() {
       refresh() // PublicOnlyRoute redirects to `from` or /dashboard
     } catch (err) {
       setError(authErrorMessage(err))
+      return false
     } finally {
       if (!keepGuard) release()
       setBusy(false)
     }
+  }
+
+  // Resolves to true when the neutral message may be shown. An unknown address counts as sent:
+  // saying otherwise would tell anyone who asks which emails have an account.
+  async function handleReset(email) {
+    setBusy(true)
+    setError('')
+    clearGoogleError()
+    try {
+      await sendPasswordResetEmail(auth, email, { url: `${window.location.origin}/login` })
+      return true
+    } catch (err) {
+      if (err?.code === 'auth/user-not-found') return true
+      setError(authErrorMessage(err))
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function clearMessages() {
+    setError('')
+    clearGoogleError()
+    setNotice('')
   }
 
   function handleGoogle() {
@@ -108,8 +133,7 @@ export default function Login() {
   }
 
   return (
-    <div className="grid items-center gap-8 lg:grid-cols-2">
-      <AuthSidePanel />
+    <AuthLayout quote="Revise a little every day and the night before gets quiet.">
       <AuthCard
         mode="login"
         onSubmit={handleLogin}
@@ -120,7 +144,9 @@ export default function Login() {
         notice={notice}
         unverified={unverified}
         onResend={handleResend}
+        onReset={handleReset}
+        onSwitch={clearMessages}
       />
-    </div>
+    </AuthLayout>
   )
 }

@@ -69,8 +69,17 @@ export function greeting(date = new Date()) {
   return 'Good evening'
 }
 
-export function localPart(email = '') {
-  return email.split('@')[0] || 'there'
+// What to call someone: their display name, or a name read from their email. Returns '' when the
+// email is a student ID (c253091) or has no clear name in it, so the greeting can do without one.
+export function nameOf({ displayName, email } = {}) {
+  if (displayName?.trim()) return displayName.trim()
+  const local = (email ?? '').split('@')[0].split('+')[0]
+  if (/^\p{L}{0,4}[-_.]?\d{4,}/u.test(local)) return ''
+  const name = local
+    .split(/[._-]/)
+    .map((part) => part.replace(/\d+$/, ''))
+    .find((part) => /^\p{L}{3,}$/u.test(part)) // skips initials and "md"
+  return name ? name[0].toUpperCase() + name.slice(1) : ''
 }
 
 // Smooth scrolling is motion too: jump instead when the student asked for less of it.
