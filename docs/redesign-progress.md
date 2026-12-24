@@ -1,12 +1,30 @@
 # Kolom redesign progress
 
-**Status: Phases 0 to 5 done. Next: Phase 6 (final check).**
+**Status: all phases (0 to 6) done. What is left is for the owner: see "Left for the owner".**
 
 New session: read `kolom_redesign_prompt.md`, then `docs/redesign-plan.md`, then this file. Work on one phase, update this file, stop. Never run git write commands. Bug numbers refer to the plan.
 
-## Handoff notes (end of Phase 5)
+## Handoff notes (end of Phase 6)
 
-- **Git:** Phase 5 is not committed. The owner commits by hand.
+- **Git:** Phase 6 is not committed. The owner commits by hand.
+- **Fixed:** leaving `/notes?deck=X` no longer flashes every card (`Notes` keeps its own copy of the address while it fades out). Tab no longer stops on the tab panel, which had no focus ring. A focused control no longer hides under the navbar or the floating button (`scroll-margin-block` on controls inside `main`; do not use `scroll-padding` on the page, because focusing the navbar then makes the page jump and Back loses its place). Empty states are now an `h2`, My Cards has a hidden "Your cards" `h2`, and the logo's spoken name includes কলম.
+- **Removed:** unused parts of the shadcn `alert-dialog`, `sheet`, `select`, `button` and `badge` files, and the unused `illustration` prop of `EmptyState`.
+- **README** updated: features, study mode, forgot password, folders, test checklist.
+- **New suite `phase6`:** every page and state at 320, 375, 768, 1280 and 1536px in both themes (scroll, cut-off text, console errors, axe rules), then the app by keyboard only. `axe-core` is installed in the harness, not in the project.
+- **Code review:** done by hand over all of `src`. `/code-review` was not run, because it uses sub-agents and the owner had not said yes.
+- **JavaScript, gzipped at level 9:** first load 382.3 kB, all files 420.2 kB. The Phase 0 baseline was about 401 kB, all of it on the first load.
+
+### Left for the owner
+
+- Deploy `firestore.rules`, or accounts that are not `.ac.bd` can sign in but not load cards.
+- Try on real devices: a phone (swipes, the sheet above the keyboard), Safari, Firefox, a screen reader, Google sign-in, the verification email and the reset email. None of these has been tested.
+- Check that all six `VITE_FIREBASE_*` values are set on Vercel, then merge `redesign` into `main`.
+- Add the screenshots to the README. Decide whether `kolom.zip` should stay in the repo (it holds `.env.example` but no `.env`).
+- Dropping the `.ac.bd` rule may matter for course marks.
+
+## Handoff notes from Phase 5, still true
+
+- **Git:** Phase 5 is committed on `redesign` (`ca3cbb9`). The owner commits by hand.
 - **Landing page:** hero, `CardStory` (one card written, filed, studied), two promises, then the "Why Kolom" ink panel. The numbered columns and icon grid are gone. The main button is `MainAction` in `Home.jsx`, in the hero and again in the panel.
 - **Hero order:** the page fades in, the nib underlines "for the exam." (`InkStroke`, 0.3s delay), then the card turns 24 degrees and falls back once (`.peek`, 1.35s delay) to show that it flips. `.peek` is on its own layer around `.flip-inner`, so a click during it still flips cleanly. Any click cancels it. If the ink timing changes, change the `.peek` delay too.
 - **`CardStory` pictures are hidden from screen readers,** because the captions say the same. The filing and stamp movements play once, when seen. "Operating Systems, 12 cards" is sample content, not a statistic.
@@ -15,6 +33,9 @@ New session: read `kolom_redesign_prompt.md`, then `docs/redesign-plan.md`, then
 - **404:** a ruled sheet torn in two along one shared line (`TEAR` in `NotFound.jsx`). Signed out it offers Home and Sign in; signed in, Dashboard and Home. `TornPageIllustration` is now used only by `ErrorBoundary`.
 - **Navbar underline:** it used to slide in from beside "Login" on every load, because the links change once sign-in state is known. `layoutDependency` in `InkNavLink` stops that; it still glides between pages.
 - **Removed:** `ui/card.jsx`.
+- **Tests at the end of Phase 5:** lint, 61 unit tests, build and suites phase1 to phase5 all pass. The pen in `CardStory` was shortened at 1024px after phase1 to phase4 had run; only phase5 ran again after that.
+- **Screenshots looked at (landing and 404):** light at 320, 375, 768 and 1280px; dark at 375, 1024, 1280 and 1536px; the landing page also in light at 1024px and dark at 320px. The signed-in versions were checked by script only.
+- **Not tested:** a real phone, Safari, Firefox, a screen reader.
 - **JavaScript, gzipped:** first load 384.0 kB (381.2 after Phase 4). All files 422.0 kB (419.5).
 
 ## Handoff notes from Phase 4, still true
@@ -43,8 +64,6 @@ New session: read `kolom_redesign_prompt.md`, then `docs/redesign-plan.md`, then
 - **For later phases:** `PaperStack` + `sheetsFor(count)` draw a pile by card count (use for the Phase 4 deck tiles). `InkStroke` is the signature stroke (reuse in the Phase 5 hero, nowhere else). New Tailwind variant `short:` is for landscape phones.
 - **Dates** show the year only when it is not the current one.
 - **`ScrollKeeper`:** a page that is fading out no longer overwrites its saved position. It also holds a restored position while cards load.
-- **Known, not fixed:** leaving `/notes?deck=X` briefly shows all cards during the 0.12s fade, because the old page already reads the new address.
-- **README is out of date** on study mode (it still mentions a score ring). Phase 6 updates it.
 - **Not tested on real devices:** the swipe on a real phone, the iPhone edge swipe back, and the sheet with a real on-screen keyboard. `interactive-widget=resizes-content` in `index.html` is meant to keep the sheet's button above the Android keyboard. Swipes were tested with Chrome's emulated touch events.
 - **JavaScript, gzipped:** first load 381.3 kB (378.4 after Phase 2). All files 418.6 kB (411.3 after Phase 2). Importing Motion's standalone `animate()` adds about 7 kB to the first load, so use `motion` components instead.
 
@@ -126,10 +145,10 @@ New session: read `kolom_redesign_prompt.md`, then `docs/redesign-plan.md`, then
 
 ## Phase 6: Final check
 
-- [ ] 320, 375, 768, 1280 and 1536px, light and dark
-- [ ] All test data from the brief, plus offline
-- [ ] Keyboard, focus, contrast, touch targets, reduced motion
-- [ ] Dead code removed, README updated, bundle compared with the baseline
+- [x] 320, 375, 768, 1280 and 1536px, light and dark
+- [x] All test data from the brief, plus offline
+- [x] Keyboard, focus, contrast, touch targets, reduced motion
+- [x] Dead code removed, README updated, bundle compared with the baseline
 
 ## Every phase ends with
 
@@ -155,6 +174,7 @@ REAL_FIREBASE=1 node $V --config $H/vite.config.mjs   # :5191, real SDK with emp
 | `suite.sh phase3` | 30 checks, about 25 seconds: real touch swipes, focus mode, Back, pause, results, both form layouts, toolbar, worst-case data at 6 widths. Needs :5192. Run after every phase. |
 | `suite.sh phase4` | 23 checks, about 15 seconds: greeting, order, deck links, account dialog, field errors and focus, password reset, worst-case data at 6 widths. Needs :5192. Run after every phase. |
 | `suite.sh phase5` | 16 checks, about 10 seconds: ink stroke, card hint and flipping, reduced motion, buttons per account, layout shift, wraps and overflow at 6 widths, 404. Needs :5192. Run after every phase. |
+| `suite.sh phase6` | About 320 checks, about 80 seconds: every page and state at 5 widths in both themes (scroll, cut-off text, console errors, axe), keyboard only, focus ring and hidden focus, navbar focus, deck flash. Needs :5192. `PAGES=4` opens fewer pages at once. Run after every change. |
 | `look5.mjs`, `frames5.mjs`, `nav5.mjs` | Screenshots of the landing page and 404 (`node look5.mjs home,flipped,homeIn,404,404In 375,1280 light,dark`); the hero as a strip of frames; where the navbar underline is over time. |
 | `look4.mjs` | Screenshots of the dashboard, auth and account dialog: `node look4.mjs dash,auth,account 375,1280 light,dark`. |
 | `look3.mjs` | Screenshots of My Cards and study: `node look3.mjs manage,study,result 375,1280 light,dark`. `OUT` names the sheet, `W` sets the thumbnail width. |
@@ -167,6 +187,8 @@ REAL_FIREBASE=1 node $V --config $H/vite.config.mjs   # :5191, real SDK with emp
 | `repro.mjs`, `repro-more.mjs` | The original bugs before Phase 1. Replaced by `phase1.mjs`. |
 
 Set `BASE=http://127.0.0.1:5190` to run a script against the mock dev server, which uses React StrictMode. When a phase changes markup, update the selectors in the suites. A script error is not a pass.
+
+Lint, unit tests and build can run at the same time. Start :5192 and :5191 yourself and stop only those two when done.
 
 Lessons: **never run two suites at once.** On 24 Dec 2026 four parallel shards used up all memory and the system killed the owner's VS Code. `suite.sh` now runs one suite in three shards, closes pages after each check, and stops below 2.5 GB free. Also: check offline behaviour with the real Firestore SDK and the network blocked, because a mock hides it, and check `inert` content with Chrome's accessibility tree, because Playwright's `ariaSnapshot` ignores it.
 

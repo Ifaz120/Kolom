@@ -202,6 +202,9 @@
     outline-offset: 2px;
   }
   button, [role="button"], a, summary { touch-action: manipulation; }
+  /* Moving with the keyboard never leaves a control under the navbar or the floating button. Not
+     scroll-padding on the page: that makes it jump when something in the navbar takes focus. */
+  main :is(a, button, input, textarea, [tabindex]) { scroll-margin-block: calc(5rem + env(safe-area-inset-top)) 5.5rem; }
 }
 
 /* Small controls and text links keep their size but answer a 44px tall touch. */

@@ -7,10 +7,6 @@ function Select(props) {
   return <SelectPrimitive.Root data-slot="select" {...props} />
 }
 
-function SelectGroup(props) {
-  return <SelectPrimitive.Group data-slot="select-group" {...props} />
-}
-
 function SelectValue(props) {
   return <SelectPrimitive.Value data-slot="select-value" {...props} />
 }
@@ -56,10 +52,6 @@ function SelectContent({ className, children, position = "popper", ...props }) {
   )
 }
 
-function SelectLabel({ className, ...props }) {
-  return <SelectPrimitive.Label data-slot="select-label" className={cn("px-2 py-1.5 text-xs text-muted-foreground", className)} {...props} />
-}
-
 function SelectItem({ className, children, ...props }) {
   return (
     <SelectPrimitive.Item
@@ -86,4 +78,4 @@ function SelectSeparator({ className, ...props }) {
   return <SelectPrimitive.Separator data-slot="select-separator" className={cn("-mx-1.5 my-1.5 h-px bg-border", className)} {...props} />
 }
 
-export { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue }
+export { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue }

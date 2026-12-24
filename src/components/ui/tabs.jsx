@@ -29,8 +29,9 @@ function TabsTrigger({ className, ...props }) {
   )
 }
 
+// Not a Tab stop of its own: every panel here has controls inside, which come next anyway.
 function TabsContent({ className, ...props }) {
-  return <TabsPrimitive.Content data-slot="tabs-content" className={cn("flex-1 outline-none", className)} {...props} />
+  return <TabsPrimitive.Content data-slot="tabs-content" tabIndex={-1} className={cn("flex-1 outline-none", className)} {...props} />
 }
 
 export { Tabs, TabsList, TabsTrigger, TabsContent }

@@ -29,16 +29,26 @@ _Add screenshots here: landing, login, dashboard, My Cards (manage), study mode,
 
 **MP5 (SPA / UI)**
 - Vite + React, `react-router-dom` nested routes inside a shared `AppLayout` (Navbar + Outlet + Footer)
-- Landing page with a flipping hero card, dashboard with live stats and decks, "My Cards" with Manage and Study tabs (state synced to `?tab=&deck=`)
-- Study mode: 3D flip card, "Got it" / "Review again" (re-queued at the end of the round), progress, score ring, retry missed cards, keyboard shortcuts (Space/Enter, ←, →, Esc)
-- Animated ink underline on the active nav link, page transitions, staggered lists, `prefers-reduced-motion` respected
-- Light/dark theme (light by default; your choice is saved in localStorage), mobile drawer navigation, responsive at 375 / 768 / 1280
-- shadcn/ui: Button, Card, Input, Textarea, Label, Alert, AlertDialog, Tabs, Select, Badge, Progress, Switch, Sheet, DropdownMenu, Tooltip, Skeleton, Separator, Sonner
+- Landing page: a hero card you can flip, a nib that underlines the headline in ink, and one card shown being written, filed and studied
+- Dashboard: one main "Study all" action, then your decks as piles whose thickness follows the card count, a line of numbers and the newest questions. Account details open from the user menu
+- "My Cards" has Manage and Study tabs, kept in the address (`?tab=&deck=`)
+  - Manage: the form with a live card preview beside the list on wide screens, and in a bottom sheet on smaller ones. Search, sort and deck filter in one toolbar. Ctrl/Cmd + Enter saves
+  - Unsaved work: a half-written card survives switching tabs, and discarding a changed edit asks first
+- Study mode fills the screen: flip the card, then "Got it" or "Review again" (it comes back before the end)
+  - Buttons, keys (Space/Enter, ←, →, Esc) or, on a touch screen, a swipe right or left
+  - Progress never moves backwards. Leaving a started session asks first, and you can pause it and come back while the page stays open
+  - The result shows how many cards you knew first time, with the missed ones to retry
+- Loading, empty and error states with "Try again"; a failed or offline load is never shown as an empty desk
+- Paper & Ink design tokens in `src/index.css`, light and dark theme (light by default; your choice is saved in localStorage)
+- Responsive from 320px, usable by keyboard alone, `prefers-reduced-motion` respected
+- Pages other than the landing page are loaded separately, with an error screen if one fails to download
+- shadcn/ui: Button, Input, Textarea, Label, Alert, AlertDialog, Dialog, Tabs, Select, Badge, Progress, Switch, Sheet, DropdownMenu, Tooltip, Skeleton, Separator, Sonner
 
 **MP6 (Firebase)**
 - Email/password and Google sign-in, open to any email address, format checked in the UI before any Firebase call
 - Verification email on register, immediate sign-out, unverified users blocked at login (with "Resend verification email") and in `onAuthStateChanged`
-- Google sign-in applies the same domain + verified checks
+- "Forgot password?" sends a reset link and gives the same answer whether or not the account exists
+- Google sign-in applies the same verified-email check
 - `PrivateRoute` waits for auth to resolve (refresh keeps you signed in); `PublicOnlyRoute` redirects signed-in users
 - Firestore CRUD on `notes`, owner-only, enforced by production security rules
 
@@ -62,12 +72,14 @@ Vite, React 19, react-router-dom, Tailwind CSS v4, shadcn/ui (Radix), Firebase W
 ```
 src/
   firebase.js                 # auth, db, googleProvider + config validation
-  main.jsx / App.jsx          # providers / routes
+  main.jsx / App.jsx          # providers / routes (setup message if the Firebase values are missing)
+  index.css                   # design tokens, paper materials, motion
   context/                    # AuthContext, ThemeContext
-  lib/                        # validators, authErrors, authGuard, cardsService, useCards, utils
+  lib/                        # cardsService, useCards, studySession, swipe, cardDraft, validators, ... (+ tests)
   components/
-    layout/   routes/   common/   auth/   cards/   study/   ui/ (shadcn)
+    layout/   routes/   common/   home/   auth/   cards/   study/   ui/ (shadcn)
   pages/                      # Home, Login, Register, Dashboard, Notes, NotFound
+docs/                         # redesign plan and progress notes
 firestore.rules  firebase.json  firestore.indexes.json  vercel.json
 ```
 
@@ -77,7 +89,8 @@ firestore.rules  firebase.json  firestore.indexes.json  vercel.json
 npm install
 cp .env.example .env     # then fill in the values
 npm run dev
-npm test                 # validator tests (isEmail, card limits), study session, card drafts
+npm run lint
+npm test                 # validators, study session, swipes, card drafts, name and date helpers
 npm run build
 npm run zip              # creates kolom-source.zip (no node_modules, dist, .env, .git)
 ```
@@ -118,11 +131,12 @@ See `firestore.rules`. Summary:
 3. Sign in before verifying → blocked, "Resend verification email" works.
 4. Verify → sign in → refresh on `/dashboard` (still signed in).
 5. Add cards in two decks → edit, cancel edit, delete.
-6. Study a deck: flip, Got it, Review again, retry missed.
+6. Study a deck: flip, Got it, Review again, pause and come back, retry missed. On a phone, swipe the card both ways.
 7. Firestore console: only `notes`, fields `title, content, deck, userId, createdAt`.
 8. Sign out → open `/notes` directly → redirected to `/login`; Back button does not reopen private pages.
 9. `/random` → 404.
 10. Check mobile view (375px) and dark mode.
+11. "Forgot password?" → the reset email arrives and the new password works.
 
 ## Links
 

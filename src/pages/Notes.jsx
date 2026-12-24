@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { useIsPresent } from 'motion/react'
 import { toast } from 'sonner'
 import { BookOpen, PencilLine } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -44,7 +45,12 @@ export default function Notes() {
   const { user } = useAuth()
   const { cards, status, error: loadError, loadNotes } = useCards(user.uid)
   usePageTitle('My Cards')
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [currentParams, setSearchParams] = useSearchParams()
+  // While this page fades out the address already belongs to the next one. Keep our own until it is
+  // gone, or every deck flashes past on the way out.
+  const isPresent = useIsPresent()
+  const [searchParams, setOwnParams] = useState(currentParams)
+  if (isPresent && searchParams !== currentParams) setOwnParams(currentParams)
 
   // Active tab and deck live in the URL (?tab=manage|study&deck=Name).
   const tab = searchParams.get('tab') === 'study' ? 'study' : 'manage'
@@ -347,6 +353,7 @@ export default function Notes() {
               )}
               {status === 'ready' && cards.length > 0 && (
                 <>
+                  <h2 className="sr-only">Your cards</h2>
                   <CardToolbar
                     search={search}
                     onSearchChange={setSearch}

@@ -4,7 +4,7 @@ const MIN_OFFSET = 24 // px; anything shorter is a tap or a slip
 const DECELERATION = 0.998 // per millisecond, the same feel as scrolling
 
 // Where the card would come to rest if it slid on from here at this speed (px per second).
-export function projected(offset, velocity) {
+function projected(offset, velocity) {
   return offset + ((velocity / 1000) * DECELERATION) / (1 - DECELERATION)
 }
 
